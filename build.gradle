@@ -1,6 +1,7 @@
 plugins {
     id 'java'
     id 'application'
+    id 'jacoco'
     id 'org.openjfx.javafxplugin' version '0.1.0'
 }
 
@@ -29,6 +30,7 @@ dependencies {
 
     testImplementation platform('org.junit:junit-bom:5.10.0')
     testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
     compileOnly 'org.projectlombok:lombok:1.18.32'
     annotationProcessor 'org.projectlombok:lombok:1.18.32'
@@ -36,7 +38,64 @@ dependencies {
 }
 
 test {
-    useJUnitPlatform()
+    // Tests tagged "known-defect" reproduce confirmed bugs and are expected to FAIL until fixed.
+    // Run only the green regression suite with:  ./gradlew test -PskipKnownDefects
+    useJUnitPlatform {
+        if (project.hasProperty('skipKnownDefects')) {
+            excludeTags 'known-defect'
+        }
+    }
+    // Always re-run tests when asked (otherwise Gradle skips them as "UP-TO-DATE" and prints nothing)
+    outputs.upToDateWhen { false }
+
+    // Print every test with PASSED / FAILED / SKIPPED in the terminal
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+        exceptionFormat 'short'
+    }
+
+    // Count results per test class and print a summary table at the end
+    def perClass = new TreeMap<String, int[]>()          // class -> [passed, failed, skipped]
+    afterTest { desc, result ->
+        def cls = desc.className?.replaceAll(/\$.*/, '')?.replaceAll(/.*\./, '') ?: 'unknown'
+        def c = perClass.computeIfAbsent(cls) { new int[3] }
+        switch (result.resultType.toString()) {
+            case 'SUCCESS': c[0]++; break
+            case 'FAILURE': c[1]++; break
+            default:        c[2]++
+        }
+    }
+    afterSuite { desc, result ->
+        if (desc.parent == null) {                        // the root suite = whole test run
+            def line = '+' + '-' * 30 + '+' + '-' * 9 + '+' + '-' * 9 + '+' + '-' * 9 + '+' + '-' * 9 + '+'
+            def row = { a, b, c, d, e -> String.format('| %-28s | %7s | %7s | %7s | %7s |', a, b, c, d, e) }
+            println ''
+            println '                         TEST SUMMARY'
+            println line
+            println row('Test class', 'Total', 'Passed', 'Failed', 'Skipped')
+            println line
+            perClass.each { name, c -> println row(name, c[0] + c[1] + c[2], c[0], c[1], c[2]) }
+            println line
+            println row('TOTAL', result.testCount, result.successfulTestCount, result.failedTestCount, result.skippedTestCount)
+            println line
+            if (result.testCount == 0) {
+                println 'No tests matched. Use the class name only, e.g.:  gradlew.bat test --tests MoveTest'
+            } else {
+                double pct = 100.0d * result.successfulTestCount / result.testCount
+                println String.format('Result: %s   (%.1f%% passed)', result.resultType, pct)
+            }
+            println ''
+        }
+    }
+    finalizedBy jacocoTestReport          // coverage report is produced even when tests fail
+}
+
+jacocoTestReport {
+    dependsOn test
+    reports {
+        html.required = true
+        xml.required = true
+    }
 }
 
 jar {
