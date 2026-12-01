@@ -31,6 +31,7 @@ dependencies {
     testImplementation platform('org.junit:junit-bom:5.10.0')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation 'net.jqwik:jqwik:1.8.5'          // property-based testing (runs on the JUnit Platform)
 
     compileOnly 'org.projectlombok:lombok:1.18.32'
     annotationProcessor 'org.projectlombok:lombok:1.18.32'
@@ -95,8 +96,9 @@ test {
 //   gradlew.bat perftTest         -> perft_testing/
 //   gradlew.bat integrationTest   -> integration_testing/
 //   gradlew.bat systemTest        -> system_testing/   (opens the real JavaFX screens; needs a desktop)
+//   gradlew.bat propertyTest      -> property_testing/ (jqwik property-based tests)
 // Add -PskipKnownDefects to any of them to leave out the known-defect tests.
-[unitTest: 'unit_testing', perftTest: 'perft_testing', integrationTest: 'integration_testing', systemTest: 'system_testing'].each { taskName, folder ->
+[unitTest: 'unit_testing', perftTest: 'perft_testing', integrationTest: 'integration_testing', systemTest: 'system_testing', propertyTest: 'property_testing'].each { taskName, folder ->
     tasks.register(taskName, Test) {
         group = 'verification'
         description = "Runs only the tests in src/test/java/${folder}/"
