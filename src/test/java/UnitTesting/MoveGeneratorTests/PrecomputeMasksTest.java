@@ -1,4 +1,6 @@
-package MoveGenerator;
+package UnitTesting.MoveGeneratorTests;
+
+import MoveGenerator.*;
 
 import Board.BitBoard;
 import org.junit.jupiter.api.DisplayName;

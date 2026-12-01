@@ -1,4 +1,6 @@
-package Move;
+package UnitTesting.MoveTests;
+
+import Move.*;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
