@@ -1,4 +1,4 @@
-package Integration;
+package integration_testing;
 
 import Board.BitBoard;
 import Search.BotV1.Bot;
@@ -13,7 +13,7 @@ import testsupport.ChessTestSupport.Snapshot;
 import java.util.List;
 import java.util.stream.Stream;
 
-import static Integration.IntegrationSupport.*;
+import static integration_testing.IntegrationSupport.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static testsupport.ChessTestSupport.*;

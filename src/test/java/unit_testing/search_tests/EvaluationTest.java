@@ -1,6 +1,6 @@
-package UnitTesting.SearchTests;
+package unit_testing.search_tests;
 
-import Search.BotV2.*;
+import Search.BotV2.Evaluation;
 
 import Board.BitBoard;
 import Search.FenTranslator;

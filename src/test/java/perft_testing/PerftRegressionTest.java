@@ -1,6 +1,7 @@
-package PerftTesting;
+package perft_testing;
 
-import Search.*;
+import Search.FenTranslator;
+import Search.Perft;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;

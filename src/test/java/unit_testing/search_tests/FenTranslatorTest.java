@@ -1,6 +1,6 @@
-package UnitTesting.SearchTests;
+package unit_testing.search_tests;
 
-import Search.*;
+import Search.FenTranslator;
 
 import Board.BitBoard;
 import org.junit.jupiter.api.DisplayName;

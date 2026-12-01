@@ -1,4 +1,4 @@
-package Integration;
+package integration_testing;
 
 import Board.BitBoard;
 import Move.MoveList;

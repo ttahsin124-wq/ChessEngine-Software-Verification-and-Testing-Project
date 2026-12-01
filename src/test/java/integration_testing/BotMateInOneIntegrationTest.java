@@ -1,4 +1,4 @@
-package Integration;
+package integration_testing;
 
 import Board.BitBoard;
 import org.junit.jupiter.api.DisplayName;
@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-import static Integration.IntegrationSupport.*;
+import static integration_testing.IntegrationSupport.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static testsupport.ChessTestSupport.fromFen;
 

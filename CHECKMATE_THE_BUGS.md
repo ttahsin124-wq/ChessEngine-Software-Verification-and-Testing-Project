@@ -43,13 +43,14 @@ From the project root (the folder that contains `gradlew.bat`):
 gradlew.bat test                              # all 1,118 test cases + summary table
 gradlew.bat test -PskipKnownDefects           # only the 1,101 passing tests -> BUILD SUCCESSFUL
 gradlew.bat test --tests MoveGeneratorTest    # a single test class (use the class name only)
-gradlew.bat unitTest                          # only src/test/java/UnitTesting/
-gradlew.bat perftTest                         # only src/test/java/PerftTesting/
-gradlew.bat integrationTest                   # only src/test/java/Integration/
+gradlew.bat unitTest                          # only src/test/java/unit_testing/
+gradlew.bat perftTest                         # only src/test/java/perft_testing/
+gradlew.bat integrationTest                   # only src/test/java/integration_testing/
+gradlew.bat systemTest                        # only src/test/java/system_testing/ (needs a desktop)
 ```
 
 The per-folder tasks accept `-PskipKnownDefects` too. The 1,118 / 1,101 counts above cover unit + perft;
-`gradlew.bat test` now also runs the 610 integration tests (1,728 in total).
+`gradlew.bat test` now also runs the 610 integration tests and 25 system tests (1,753 in total).
 
 > On macOS / Linux / Git Bash use `./gradlew` instead of `gradlew.bat`.
 > In PowerShell use `.\gradlew.bat`.
@@ -284,19 +285,20 @@ Result: FAILURE   (98.5% passed)
 
 ```
 src/test/java/
-├── UnitTesting/                                 # UNIT TESTS (one class under test each)
-│   ├── BoardTests/BitBoardTest.java                  # board state, make/undo, clocks, history limit
-│   ├── MoveTests/MoveTest.java                       # move encoding
-│   ├── MoveTests/MoveListTest.java                   # move container
-│   ├── MoveGeneratorTests/PrecomputeMovesTest.java   # lookup tables
-│   ├── MoveGeneratorTests/PrecomputeMasksTest.java   # check, pin, attack detection
-│   ├── MoveGeneratorTests/MoveGeneratorTest.java     # legal move generation
-│   ├── SearchTests/FenTranslatorTest.java            # FEN parsing
-│   └── SearchTests/EvaluationTest.java               # evaluation function (Search.BotV2)
-├── PerftTesting/                                # PERFT TESTS (move-count regression)
+├── unit_testing/                                # UNIT TESTS (one class under test each)
+│   ├── board_tests/BitBoardTest.java                  # board state, make/undo, clocks, history limit
+│   ├── move_tests/MoveTest.java                       # move encoding
+│   ├── move_tests/MoveListTest.java                   # move container
+│   ├── move_generator_tests/PrecomputeMovesTest.java   # lookup tables
+│   ├── move_generator_tests/PrecomputeMasksTest.java   # check, pin, attack detection
+│   ├── move_generator_tests/MoveGeneratorTest.java     # legal move generation
+│   ├── search_tests/FenTranslatorTest.java            # FEN parsing
+│   └── search_tests/EvaluationTest.java               # evaluation function (Search.BotV2)
+├── perft_testing/                               # PERFT TESTS (move-count regression)
 │   ├── PerftRegressionTest.java                 # 504 regression cases
 │   └── PerftReferenceTest.java                  # published reference values
-├── Integration/                                 # INTEGRATION TESTS (see INTEGRATION_TESTING.md)
+├── integration_testing/                                # INTEGRATION TESTS (see INTEGRATION_TESTING.md)
+├── system_testing/                              # SYSTEM TESTS of the JavaFX screens (see SYSTEM_TESTING.md)
 └── testsupport/ChessTestSupport.java            # shared helpers: squares, FEN, moves, snapshots
 ```
 

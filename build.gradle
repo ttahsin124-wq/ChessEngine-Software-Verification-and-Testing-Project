@@ -91,11 +91,12 @@ test {
 }
 
 // Run one kind of test at a time (folders under src/test/java):
-//   gradlew.bat unitTest          -> UnitTesting/
-//   gradlew.bat perftTest         -> PerftTesting/
-//   gradlew.bat integrationTest   -> Integration/
+//   gradlew.bat unitTest          -> unit_testing/
+//   gradlew.bat perftTest         -> perft_testing/
+//   gradlew.bat integrationTest   -> integration_testing/
+//   gradlew.bat systemTest        -> system_testing/   (opens the real JavaFX screens; needs a desktop)
 // Add -PskipKnownDefects to any of them to leave out the known-defect tests.
-[unitTest: 'UnitTesting', perftTest: 'PerftTesting', integrationTest: 'Integration'].each { taskName, folder ->
+[unitTest: 'unit_testing', perftTest: 'perft_testing', integrationTest: 'integration_testing', systemTest: 'system_testing'].each { taskName, folder ->
     tasks.register(taskName, Test) {
         group = 'verification'
         description = "Runs only the tests in src/test/java/${folder}/"
@@ -120,6 +121,12 @@ test {
             }
         }
     }
+}
+
+// The system tests stop the application's System.exit() (called when a game ends) with a SecurityManager.
+// Java 17 allows that by default; this flag keeps it working on Java 18-23 as well.
+tasks.withType(Test).configureEach {
+    jvmArgs '-Djava.security.manager=allow'
 }
 
 jacocoTestReport {

@@ -1,6 +1,6 @@
-package UnitTesting.BoardTests;
+package unit_testing.board_tests;
 
-import Board.*;
+import Board.BitBoard;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
