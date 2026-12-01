@@ -20,7 +20,7 @@ for moves at every node, and its answer is played back on the board.
 | 4 | The bot **handles no legal moves** (checkmate / stalemate on the board) | `BotNoMovesIntegrationTest` | **D6** |
 | 5 | A **full bot vs bot game** runs without error | `BotVsBotGameIntegrationTest` | – |
 
-All files are in `src/test/java/Integration/` (plus the shared helper `IntegrationSupport.java`).
+All files are in `src/test/java/integration_testing/` (plus the shared helper `IntegrationSupport.java`).
 
 ---
 
@@ -161,7 +161,7 @@ D5 and D6 were "exploratory run only" in `CHECKMATE_THE_BUGS.md`. They now have 
 ## 6. Files added on this branch
 
 ```
-src/test/java/Integration/
+src/test/java/integration_testing/
 ├── IntegrationSupport.java            shared helpers: legal move list, in-check, game outcome, run BotV2
 ├── BotLegalMoveIntegrationTest.java   purpose 1
 ├── BotMateInOneIntegrationTest.java   purpose 2

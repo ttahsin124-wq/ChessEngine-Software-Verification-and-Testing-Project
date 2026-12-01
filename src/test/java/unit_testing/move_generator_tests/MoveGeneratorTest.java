@@ -1,6 +1,7 @@
-package UnitTesting.MoveGeneratorTests;
+package unit_testing.move_generator_tests;
 
-import MoveGenerator.*;
+import MoveGenerator.MoveGenerator;
+import MoveGenerator.PrecomputeMasks;
 
 import Board.BitBoard;
 import Move.Move;

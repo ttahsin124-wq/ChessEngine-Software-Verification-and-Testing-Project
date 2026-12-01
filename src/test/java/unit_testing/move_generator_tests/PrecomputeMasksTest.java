@@ -1,6 +1,6 @@
-package UnitTesting.MoveGeneratorTests;
+package unit_testing.move_generator_tests;
 
-import MoveGenerator.*;
+import MoveGenerator.PrecomputeMasks;
 
 import Board.BitBoard;
 import org.junit.jupiter.api.DisplayName;

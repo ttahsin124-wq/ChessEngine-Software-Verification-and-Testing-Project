@@ -1,4 +1,4 @@
-package Integration;
+package integration_testing;
 
 import Board.BitBoard;
 import Search.BotV1.Bot;
@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.function.ToIntFunction;
 
-import static Integration.IntegrationSupport.*;
+import static integration_testing.IntegrationSupport.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static testsupport.ChessTestSupport.START_FEN;
 import static testsupport.ChessTestSupport.fromFen;
