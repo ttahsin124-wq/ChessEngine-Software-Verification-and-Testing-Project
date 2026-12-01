@@ -1,4 +1,6 @@
-package Search.BotV2;
+package UnitTesting.SearchTests;
+
+import Search.BotV2.*;
 
 import Board.BitBoard;
 import Search.FenTranslator;

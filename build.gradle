@@ -90,6 +90,38 @@ test {
     finalizedBy jacocoTestReport          // coverage report is produced even when tests fail
 }
 
+// Run one kind of test at a time (folders under src/test/java):
+//   gradlew.bat unitTest          -> UnitTesting/
+//   gradlew.bat perftTest         -> PerftTesting/
+//   gradlew.bat integrationTest   -> Integration/
+// Add -PskipKnownDefects to any of them to leave out the known-defect tests.
+[unitTest: 'UnitTesting', perftTest: 'PerftTesting', integrationTest: 'Integration'].each { taskName, folder ->
+    tasks.register(taskName, Test) {
+        group = 'verification'
+        description = "Runs only the tests in src/test/java/${folder}/"
+        testClassesDirs = sourceSets.test.output.classesDirs
+        classpath = sourceSets.test.runtimeClasspath
+        include "${folder}/**"
+        useJUnitPlatform {
+            if (project.hasProperty('skipKnownDefects')) {
+                excludeTags 'known-defect'
+            }
+        }
+        outputs.upToDateWhen { false }
+        testLogging {
+            events 'passed', 'skipped', 'failed'
+            exceptionFormat 'short'
+        }
+        afterSuite { desc, result ->
+            if (desc.parent == null) {
+                println String.format('%s: %d tests, %d passed, %d failed, %d skipped -> %s',
+                        folder, result.testCount, result.successfulTestCount,
+                        result.failedTestCount, result.skippedTestCount, result.resultType)
+            }
+        }
+    }
+}
+
 jacocoTestReport {
     dependsOn test
     reports {

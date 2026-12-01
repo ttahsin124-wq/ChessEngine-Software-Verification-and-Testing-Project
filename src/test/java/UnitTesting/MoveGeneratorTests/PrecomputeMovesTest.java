@@ -1,4 +1,6 @@
-package MoveGenerator;
+package UnitTesting.MoveGeneratorTests;
+
+import MoveGenerator.*;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

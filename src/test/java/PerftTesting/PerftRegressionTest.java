@@ -1,4 +1,6 @@
-package Search;
+package PerftTesting;
+
+import Search.*;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;

@@ -1,4 +1,6 @@
-package Search;
+package PerftTesting;
+
+import Search.*;
 
 import Board.BitBoard;
 import org.junit.jupiter.api.DisplayName;

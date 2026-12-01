@@ -1,4 +1,6 @@
-package Search;
+package UnitTesting.SearchTests;
+
+import Search.*;
 
 import Board.BitBoard;
 import org.junit.jupiter.api.DisplayName;
