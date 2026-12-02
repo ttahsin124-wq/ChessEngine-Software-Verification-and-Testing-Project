@@ -47,6 +47,7 @@ gradlew.bat unitTest                          # only src/test/java/unit_testing/
 gradlew.bat perftTest                         # only src/test/java/perft_testing/
 gradlew.bat integrationTest                   # only src/test/java/integration_testing/
 gradlew.bat systemTest                        # only src/test/java/system_testing/ (needs a desktop)
+gradlew.bat mutationTest                      # PIT mutation testing -> build/reports/pitest/index.html
 ```
 
 The per-folder tasks accept `-PskipKnownDefects` too. The 1,118 / 1,101 counts above cover unit + perft;
@@ -298,6 +299,7 @@ src/test/java/
 │   ├── PerftRegressionTest.java                 # 504 regression cases
 │   └── PerftReferenceTest.java                  # published reference values
 ├── integration_testing/                                # INTEGRATION TESTS (see INTEGRATION_TESTING.md)
+├── mutation_testing/                            # tests added after MUTATION TESTING (see MUTATION_TESTING.md)
 ├── system_testing/                              # SYSTEM TESTS of the JavaFX screens (see SYSTEM_TESTING.md)
 └── testsupport/ChessTestSupport.java            # shared helpers: squares, FEN, moves, snapshots
 ```
@@ -309,10 +311,10 @@ src/test/java/
 | Phase | Test type | Planned tests | Status |
 |---|---|---|---|
 | 1 | Unit testing + perft regression | 94 methods / 1,118 cases | ✅ **Done** |
-| 2 | Integration testing (bot + generator + board) | ~15–20 | ⏳ Next |
-| 3 | Property-based testing (jqwik, random positions) | ~6–8 properties | 🔜 Planned |
-| 4 | Mutation testing (PIT): mutation score | measurement | 🔜 Planned |
-| 5 | System / GUI testing (TestFX) | ~10–15 | 🔜 Planned |
+| 2 | Integration testing (bot + generator + board) | 610 cases, see `INTEGRATION_TESTING.md` | ✅ **Done** |
+| 3 | Property-based testing (jqwik, random positions) | 6 properties, see `PROPERTY_BASED_TESTING.md` | ✅ **Done** |
+| 4 | Mutation testing (PIT): mutation score | 1,089 mutants, score 95.4 %, see `MUTATION_TESTING.md` | ✅ **Done** |
+| 5 | System / GUI testing (real JavaFX screens) | 25 automated + 6 manual, see `SYSTEM_TESTING.md` | ✅ **Done** |
 | 6 | Differential, performance (JMH), concurrency, static analysis, CI | optional | 🔜 Optional |
 
 ---
