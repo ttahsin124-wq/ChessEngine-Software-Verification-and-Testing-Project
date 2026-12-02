@@ -21,7 +21,16 @@ javafx {
     modules = ['javafx.controls', 'javafx.fxml']
 }
 
+// PIT (mutation testing) is run from its command-line tool, see the 'mutationTest' task below
+configurations {
+    pitest
+}
+
 dependencies {
+    pitest 'org.pitest:pitest-command-line:1.15.8'
+    pitest('org.pitest:pitest-junit5-plugin:1.2.1') {
+        exclude group: 'org.junit.platform'     // use the project's own JUnit Platform version
+    }
 //    implementation('org.controlsfx:controlsfx:11.1.1')
 //    implementation('com.dlsc.formsfx:formsfx-core:11.5.0') {
 //        exclude(group: 'org.openjfx')
@@ -129,6 +138,39 @@ test {
 // Java 17 allows that by default; this flag keeps it working on Java 18-23 as well.
 tasks.withType(Test).configureEach {
     jvmArgs '-Djava.security.manager=allow'
+}
+
+// ---------------------------------------------------------------------------------------------
+// MUTATION TESTING (PIT) - see MUTATION_TESTING.md
+//   gradlew.bat mutationTest      -> report in build/reports/pitest/index.html
+// PIT makes small changes ("mutants") in the engine code and checks that at least one test fails for each.
+// Mutated: the chess engine (Board, Move, MoveGenerator, Search). Not mutated: JavaFX screens, start-up, dev tools.
+// Tests used: unit, perft, integration, property and mutation_testing tests. Not used: the GUI system tests (they need a desktop
+// and are far too slow to run once per mutant) and the known-defect tests (PIT needs a green suite to start).
+tasks.register('mutationTest', JavaExec) {
+    group = 'verification'
+    description = 'Runs PIT mutation testing on the chess engine'
+    dependsOn 'testClasses'
+    mainClass = 'org.pitest.mutationtest.commandline.MutationCoverageReport'
+    classpath = configurations.pitest + sourceSets.test.runtimeClasspath
+    def reportDir = layout.buildDirectory.dir('reports/pitest').get().asFile
+    args = [
+            '--reportDir', reportDir.path,
+            '--timestampedReports=false',
+            '--targetClasses', 'Board.*,Move.*,MoveGenerator.*,Search.*',
+            '--excludedClasses', 'Search.testing.*,MoveGenerator.utils.*',
+            // console debug printers, never used by the game
+            '--excludedMethods', 'printMove,DEBUG_count_nodes,print_count_nodes',
+            '--targetTests', 'unit_testing.*,perft_testing.*,integration_testing.*,property_testing.*,mutation_testing.*',
+            '--excludedGroups', 'known-defect',
+            '--sourceDirs', sourceSets.main.java.srcDirs.collect { it.path }.join(','),
+            '--outputFormats', 'HTML,XML,CSV',
+            '--threads', "${Math.max(1, Runtime.runtime.availableProcessors() - 2)}",
+            '--mutators', 'DEFAULTS',
+            '--timeoutConst', '8000',
+    ]
+    if (project.hasProperty('pitVerbose')) args '--verbose'
+    doLast { println "Mutation report: ${new File(reportDir, 'index.html').toURI()}" }
 }
 
 jacocoTestReport {
