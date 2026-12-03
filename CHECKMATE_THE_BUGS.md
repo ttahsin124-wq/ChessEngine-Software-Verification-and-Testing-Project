@@ -47,7 +47,10 @@ gradlew.bat unitTest                          # only src/test/java/unit_testing/
 gradlew.bat perftTest                         # only src/test/java/perft_testing/
 gradlew.bat integrationTest                   # only src/test/java/integration_testing/
 gradlew.bat systemTest                        # only src/test/java/system_testing/ (needs a desktop)
+gradlew.bat performanceTest                   # only src/test/java/performance_testing/
 gradlew.bat mutationTest                      # PIT mutation testing -> build/reports/pitest/index.html
+gradlew.bat staticAnalysis                    # PMD + SpotBugs -> build/reports/pmd/main.html, build/reports/spotbugs/spotbugs.html
+gradlew.bat staticAnalysisTest                # only src/test/java/static_analysis/
 ```
 
 The per-folder tasks accept `-PskipKnownDefects` too. The 1,118 / 1,101 counts above cover unit + perft;
@@ -300,6 +303,8 @@ src/test/java/
 │   └── PerftReferenceTest.java                  # published reference values
 ├── integration_testing/                                # INTEGRATION TESTS (see INTEGRATION_TESTING.md)
 ├── mutation_testing/                            # tests added after MUTATION TESTING (see MUTATION_TESTING.md)
+├── performance_testing/                         # PERFORMANCE TESTS: time budgets (see PERFORMANCE_TESTING.md)
+├── static_analysis/                             # tests that confirm STATIC ANALYSIS warnings (see STATIC_ANALYSIS.md)
 ├── system_testing/                              # SYSTEM TESTS of the JavaFX screens (see SYSTEM_TESTING.md)
 └── testsupport/ChessTestSupport.java            # shared helpers: squares, FEN, moves, snapshots
 ```
@@ -315,7 +320,9 @@ src/test/java/
 | 3 | Property-based testing (jqwik, random positions) | 6 properties, see `PROPERTY_BASED_TESTING.md` | ✅ **Done** |
 | 4 | Mutation testing (PIT): mutation score | 1,089 mutants, score 95.4 %, see `MUTATION_TESTING.md` | ✅ **Done** |
 | 5 | System / GUI testing (real JavaFX screens) | 25 automated + 6 manual, see `SYSTEM_TESTING.md` | ✅ **Done** |
-| 6 | Differential, performance (JMH), concurrency, static analysis, CI | optional | 🔜 Optional |
+| 6 | Performance testing (time budgets) | 12 cases, see `PERFORMANCE_TESTING.md` | ✅ **Done** |
+| 7 | Static analysis (PMD + SpotBugs) | 221 warnings reviewed, 4 confirming tests, see `STATIC_ANALYSIS.md` | ✅ **Done** |
+| 8 | Robustness / fuzz testing, CI, acceptance testing | optional | 🔜 Optional |
 
 ---
 

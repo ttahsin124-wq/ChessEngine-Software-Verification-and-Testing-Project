@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PMD rule set used for STATIC_ANALYSIS.md.
+     Base: PMD's own "quickstart" set (rules most Java projects agree on), plus a few rules that are
+     especially relevant for this engine. Pure naming/style rules are left out: the engine deliberately
+     uses names like count_nodes and package names that start with a capital letter. -->
+<ruleset name="Chess engine rules"
+         xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+    <description>Quickstart rules plus extra correctness rules, without naming conventions.</description>
+
+    <rule ref="rulesets/java/quickstart.xml">
+        <exclude name="MethodNamingConventions"/>
+        <exclude name="LocalVariableNamingConventions"/>
+        <exclude name="FormalParameterNamingConventions"/>
+        <exclude name="ClassNamingConventions"/>
+        <exclude name="PackageCase"/>
+        <exclude name="ControlStatementBraces"/>
+        <exclude name="UselessParentheses"/>
+    </rule>
+
+    <!-- extra correctness / design rules -->
+    <rule ref="category/java/bestpractices.xml/UnusedAssignment"/>
+    <rule ref="category/java/bestpractices.xml/SystemPrintln"/>
+    <rule ref="category/java/bestpractices.xml/AvoidReassigningParameters"/>
+    <rule ref="category/java/bestpractices.xml/MethodReturnsInternalArray"/>
+    <rule ref="category/java/bestpractices.xml/ArrayIsStoredDirectly"/>
+    <rule ref="category/java/errorprone.xml/AvoidFieldNameMatchingMethodName"/>
+    <rule ref="category/java/design.xml/CyclomaticComplexity"/>
+    <rule ref="category/java/design.xml/NPathComplexity"/>
+    <rule ref="category/java/design.xml/GodClass"/>
+    <rule ref="category/java/multithreading.xml/AvoidSynchronizedAtMethodLevel"/>
+    <rule ref="category/java/multithreading.xml/DoNotUseThreads"/>
+</ruleset>

@@ -2,6 +2,7 @@ plugins {
     id 'java'
     id 'application'
     id 'jacoco'
+    id 'pmd'                 // static analysis of the source code (see STATIC_ANALYSIS.md)
     id 'org.openjfx.javafxplugin' version '0.1.0'
 }
 
@@ -24,10 +25,13 @@ javafx {
 // PIT (mutation testing) is run from its command-line tool, see the 'mutationTest' task below
 configurations {
     pitest
+    spotbugs          // SpotBugs (static analysis of the compiled classes), run from its command-line tool
 }
 
 dependencies {
     pitest 'org.pitest:pitest-command-line:1.15.8'
+    spotbugs 'com.github.spotbugs:spotbugs:4.8.6'
+    spotbugs 'org.slf4j:slf4j-nop:2.0.13'           // silences SpotBugs' logging warning
     pitest('org.pitest:pitest-junit5-plugin:1.2.1') {
         exclude group: 'org.junit.platform'     // use the project's own JUnit Platform version
     }
@@ -106,8 +110,10 @@ test {
 //   gradlew.bat integrationTest   -> integration_testing/
 //   gradlew.bat systemTest        -> system_testing/   (opens the real JavaFX screens; needs a desktop)
 //   gradlew.bat propertyTest      -> property_testing/ (jqwik property-based tests)
+//   gradlew.bat performanceTest   -> performance_testing/ (time budgets for perft and the bot)
+//   gradlew.bat staticAnalysisTest -> static_analysis/  (tests that confirm or reject static analysis warnings)
 // Add -PskipKnownDefects to any of them to leave out the known-defect tests.
-[unitTest: 'unit_testing', perftTest: 'perft_testing', integrationTest: 'integration_testing', systemTest: 'system_testing', propertyTest: 'property_testing'].each { taskName, folder ->
+[unitTest: 'unit_testing', perftTest: 'perft_testing', integrationTest: 'integration_testing', systemTest: 'system_testing', propertyTest: 'property_testing', performanceTest: 'performance_testing', staticAnalysisTest: 'static_analysis'].each { taskName, folder ->
     tasks.register(taskName, Test) {
         group = 'verification'
         description = "Runs only the tests in src/test/java/${folder}/"
@@ -171,6 +177,55 @@ tasks.register('mutationTest', JavaExec) {
     ]
     if (project.hasProperty('pitVerbose')) args '--verbose'
     doLast { println "Mutation report: ${new File(reportDir, 'index.html').toURI()}" }
+}
+
+// ---------------------------------------------------------------------------------------------
+// STATIC ANALYSIS - see STATIC_ANALYSIS.md. The code is checked WITHOUT running it.
+//   gradlew.bat staticAnalysis    -> runs both tools below
+//   gradlew.bat pmdMain           -> PMD (source code rules)    report: build/reports/pmd/main.html
+//   gradlew.bat spotbugs          -> SpotBugs (bytecode bugs)   report: build/reports/spotbugs/spotbugs.html
+// Configuration files are in the folder static_analysis/. Findings are reported, they do not fail the build.
+pmd {
+    toolVersion = '7.7.0'
+    ruleSets = []                                         // use only our own rule set file
+    ruleSetFiles = files('static_analysis/pmd-ruleset.xml')
+    ignoreFailures = true
+    consoleOutput = false
+}
+tasks.named('pmdMain') {
+    reports {
+        html.required = true
+        xml.required = true
+    }
+}
+tasks.named('pmdTest') { enabled = false }                // analyse the engine, not the tests
+
+tasks.register('spotbugs', JavaExec) {
+    group = 'verification'
+    description = 'Runs SpotBugs on the compiled main classes'
+    dependsOn 'classes'
+    mainClass = 'edu.umd.cs.findbugs.FindBugs2'
+    classpath = configurations.spotbugs
+    def outDir = layout.buildDirectory.dir('reports/spotbugs').get().asFile
+    def classesDir = sourceSets.main.java.classesDirectory.get().asFile
+    doFirst { outDir.mkdirs() }
+    args = [
+            '-effort:max', '-low',               // check everything, report every priority
+            '-exclude', file('static_analysis/spotbugs-exclude.xml').path,
+            '-auxclasspath', sourceSets.main.compileClasspath.asPath,
+            '-sourcepath', sourceSets.main.java.srcDirs.collect { it.path }.join(File.pathSeparator),
+            "-html:fancy-hist.xsl=${new File(outDir, 'spotbugs.html').path}",
+            "-xml:withMessages=${new File(outDir, 'spotbugs.xml').path}",
+            classesDir.path,
+    ]
+    doLast { println "SpotBugs report: ${new File(outDir, 'spotbugs.html').toURI()}" }
+}
+
+tasks.register('staticAnalysis') {
+    group = 'verification'
+    description = 'Runs all static analysis tools (PMD + SpotBugs)'
+    dependsOn 'pmdMain', 'spotbugs'
+    doLast { println "PMD report: ${layout.buildDirectory.file('reports/pmd/main.html').get().asFile.toURI()}" }
 }
 
 jacocoTestReport {
