@@ -51,6 +51,7 @@ gradlew.bat performanceTest                   # only src/test/java/performance_t
 gradlew.bat mutationTest                      # PIT mutation testing -> build/reports/pitest/index.html
 gradlew.bat staticAnalysis                    # PMD + SpotBugs -> build/reports/pmd/main.html, build/reports/spotbugs/spotbugs.html
 gradlew.bat staticAnalysisTest                # only src/test/java/static_analysis/
+gradlew.bat robustnessTest                    # only src/test/java/robustness_testing/ (10,000 fuzzed FENs)
 ```
 
 The per-folder tasks accept `-PskipKnownDefects` too. The 1,118 / 1,101 counts above cover unit + perft;
@@ -305,6 +306,7 @@ src/test/java/
 ├── mutation_testing/                            # tests added after MUTATION TESTING (see MUTATION_TESTING.md)
 ├── performance_testing/                         # PERFORMANCE TESTS: time budgets (see PERFORMANCE_TESTING.md)
 ├── static_analysis/                             # tests that confirm STATIC ANALYSIS warnings (see STATIC_ANALYSIS.md)
+├── robustness_testing/                          # ROBUSTNESS / FUZZ TESTS: bad input (see ROBUSTNESS_TESTING.md)
 ├── system_testing/                              # SYSTEM TESTS of the JavaFX screens (see SYSTEM_TESTING.md)
 └── testsupport/ChessTestSupport.java            # shared helpers: squares, FEN, moves, snapshots
 ```
@@ -322,7 +324,8 @@ src/test/java/
 | 5 | System / GUI testing (real JavaFX screens) | 25 automated + 6 manual, see `SYSTEM_TESTING.md` | ✅ **Done** |
 | 6 | Performance testing (time budgets) | 12 cases, see `PERFORMANCE_TESTING.md` | ✅ **Done** |
 | 7 | Static analysis (PMD + SpotBugs) | 221 warnings reviewed, 4 confirming tests, see `STATIC_ANALYSIS.md` | ✅ **Done** |
-| 8 | Robustness / fuzz testing, CI, acceptance testing | optional | 🔜 Optional |
+| 8 | Robustness / fuzz testing | 10,000 fuzzed FENs + 14 position cases, defects R1–R7, see `ROBUSTNESS_TESTING.md` | ✅ **Done** |
+| 9 | Continuous integration, acceptance testing | optional | 🔜 Optional |
 
 ---
 
