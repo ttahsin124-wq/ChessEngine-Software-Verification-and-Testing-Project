@@ -26,7 +26,7 @@
 | ✅ **Passed** | **1,101** |
 | ❌ **Failed** | **17**: every one reproduces a real, confirmed bug |
 | **Pass rate** | **98.5%** |
-| **Bugs found** | **10** (D1–D7, D9–D11) |
+| **Bugs found** | **11** (D1–D7, D9–D12) |
 
 > **Why do some tests fail?** The 17 failing tests are tagged `known-defect`. Each one checks the
 > *correct* behaviour of chess or of good software practice, and fails because the engine has a bug.
@@ -262,6 +262,7 @@ Result: FAILURE   (98.5% passed)
 | **D9** | Medium | Malformed FEN / undo without history crash with raw exceptions instead of clear errors | `search/FenTranslator.java`, `Board/BitBoard.java` | `FenTranslatorTest`, `BitBoardTest` |
 | **D10** | Medium | Crash (`ArrayIndexOutOfBoundsException`) after **2,048 moves**: fixed-size history, no draw rule | `Board/BitBoard.java:12` | `BitBoardTest` |
 | **D11** | Low | Knight quiet moves store **15** in the capture field; all other pieces store 0 | `moveGenerator/MoveGenerator.java` | `MoveGeneratorTest` |
+| **D12** | Medium | A pawn on a line with its king, an enemy pawn and an enemy rook/queen can **never move to h5**: the mask starts as `0xFFFFFFFEFFFFFFFFL` (bit 32 = h5 cleared) instead of `-1L`. Found by differential testing | `moveGenerator/PrecomputeMasks.java:73` | `MoveGenDifferentialTest` |
 
 \* D5, D6 and D7 are confirmed but will get automated tests in the integration and GUI testing phases.
 (D8, a wrong win message caused by operator precedence, was found by code review and will be covered by GUI testing.)
@@ -326,6 +327,7 @@ src/test/java/
 | 7 | Static analysis (PMD + SpotBugs) | 221 warnings reviewed, 4 confirming tests, see `STATIC_ANALYSIS.md` | ✅ **Done** |
 | 8 | Robustness / fuzz testing | 10,000 fuzzed FENs + 14 position cases, defects R1–R7, see `ROBUSTNESS_TESTING.md` | ✅ **Done** |
 | 9 | Continuous integration (optional) · acceptance testing, see `ACCEPTANCE_TESTING.md` | optional | 🔜 CI optional · ✅ acceptance |
+| 10 | Differential testing (vs. the chesslib reference engine) | ~900,000 positions compared, found new defect D12, see `DIFFERENTIAL_TESTING.md` | ✅ **Done** |
 
 ---
 
