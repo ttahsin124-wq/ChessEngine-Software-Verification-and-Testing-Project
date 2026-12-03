@@ -113,8 +113,9 @@ test {
 //   gradlew.bat performanceTest   -> performance_testing/ (time budgets for perft and the bot)
 //   gradlew.bat staticAnalysisTest -> static_analysis/  (tests that confirm or reject static analysis warnings)
 //   gradlew.bat robustnessTest    -> robustness_testing/ (FEN fuzzing, impossible positions)
+//   gradlew.bat acceptanceTest    -> acceptance_testing/ (user stories, Given/When/Then)
 // Add -PskipKnownDefects to any of them to leave out the known-defect tests.
-[unitTest: 'unit_testing', perftTest: 'perft_testing', integrationTest: 'integration_testing', systemTest: 'system_testing', propertyTest: 'property_testing', performanceTest: 'performance_testing', staticAnalysisTest: 'static_analysis', robustnessTest: 'robustness_testing'].each { taskName, folder ->
+[unitTest: 'unit_testing', perftTest: 'perft_testing', integrationTest: 'integration_testing', systemTest: 'system_testing', propertyTest: 'property_testing', performanceTest: 'performance_testing', staticAnalysisTest: 'static_analysis', robustnessTest: 'robustness_testing', acceptanceTest: 'acceptance_testing'].each { taskName, folder ->
     tasks.register(taskName, Test) {
         group = 'verification'
         description = "Runs only the tests in src/test/java/${folder}/"
