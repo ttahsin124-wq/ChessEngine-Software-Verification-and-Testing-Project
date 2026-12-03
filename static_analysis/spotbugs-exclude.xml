@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SpotBugs exclusions. Kept empty on purpose for the first run: every warning is reviewed by hand
+     in STATIC_ANALYSIS.md (true defect / bad practice / false positive). -->
+<FindBugsFilter>
+</FindBugsFilter>
