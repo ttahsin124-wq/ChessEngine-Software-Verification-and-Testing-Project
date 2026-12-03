@@ -325,7 +325,7 @@ src/test/java/
 | 6 | Performance testing (time budgets) | 12 cases, see `PERFORMANCE_TESTING.md` | ✅ **Done** |
 | 7 | Static analysis (PMD + SpotBugs) | 221 warnings reviewed, 4 confirming tests, see `STATIC_ANALYSIS.md` | ✅ **Done** |
 | 8 | Robustness / fuzz testing | 10,000 fuzzed FENs + 14 position cases, defects R1–R7, see `ROBUSTNESS_TESTING.md` | ✅ **Done** |
-| 9 | Continuous integration, acceptance testing | optional | 🔜 Optional |
+| 9 | Continuous integration (optional) · acceptance testing, see `ACCEPTANCE_TESTING.md` | optional | 🔜 CI optional · ✅ acceptance |
 
 ---
 
