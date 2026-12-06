@@ -263,6 +263,10 @@ Result: FAILURE   (98.5% passed)
 | **D10** | Medium | Crash (`ArrayIndexOutOfBoundsException`) after **2,048 moves**: fixed-size history, no draw rule | `Board/BitBoard.java:12` | `BitBoardTest` |
 | **D11** | Low | Knight quiet moves store **15** in the capture field; all other pieces store 0 | `moveGenerator/MoveGenerator.java` | `MoveGeneratorTest` |
 | **D12** | Medium | A pawn on a line with its king, an enemy pawn and an enemy rook/queen can **never move to h5**: the mask starts as `0xFFFFFFFEFFFFFFFFL` (bit 32 = h5 cleared) instead of `-1L`. Found by differential testing | `moveGenerator/PrecomputeMasks.java:73` | `MoveGenDifferentialTest` |
+| **C1** | High | Player's move queued with `Platform.runLater` reads `selectedRow/Col` after the worker reset them to -1: `ArrayIndexOutOfBoundsException` on the UI thread, move not counted. **Fixed** | `controller/PlayerBotController.java` (`playerMoves`) | `PlayerVsBotConcurrencyTest` |
+| **C2** | Medium | Two quick clicks lose the move: `selectedSquare` was only set later on the UI thread. **Fixed** | `controller/PlayerBotController.java` (`selectSquare`) | `PlayerVsBotConcurrencyTest` |
+| **C3** | Medium | Click worker and Bot-vs-Bot game thread are non-daemon: the program keeps running after the window closes. **Fixed** | `controller/PlayerBotController.java`, `controller/BotVsBotController.java` | `PlayerVsBotConcurrencyTest`, `BotVsBotConcurrencyTest` |
+| **C4** | Medium | A late redraw shows a position from **inside the bot's search** (search runs on the board being drawn). **Fixed** | `controller/BotVsBotController.java` (`makeMove`), `controller/PlayerBotController.java` | `BotVsBotConcurrencyTest` |
 
 \* D5, D6 and D7 are confirmed but will get automated tests in the integration and GUI testing phases.
 (D8, a wrong win message caused by operator precedence, was found by code review and will be covered by GUI testing.)
@@ -328,6 +332,7 @@ src/test/java/
 | 8 | Robustness / fuzz testing | 10,000 fuzzed FENs + 14 position cases, defects R1–R7, see `ROBUSTNESS_TESTING.md` | ✅ **Done** |
 | 9 | Continuous integration (optional) · acceptance testing, see `ACCEPTANCE_TESTING.md` | optional | 🔜 CI optional · ✅ acceptance |
 | 10 | Differential testing (vs. the chesslib reference engine) | ~900,000 positions compared, found new defect D12, see `DIFFERENTIAL_TESTING.md` | ✅ **Done** |
+| 11 | Concurrency testing (UI thread vs. game thread) | 5 cases, found defects C1–C4 (all fixed), see `CONCURRENCY_TESTING.md` | ✅ **Done** |
 
 ---
 
