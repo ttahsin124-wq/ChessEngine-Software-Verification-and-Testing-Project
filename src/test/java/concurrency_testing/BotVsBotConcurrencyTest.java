@@ -46,12 +46,18 @@ class BotVsBotConcurrencyTest {
         final CountDownLatch paused = new CountDownLatch(1);
         final CountDownLatch resume = new CountDownLatch(1);
         volatile String afterRealMove;
+        volatile Thread gameThread;
+        volatile boolean stopped;
         private volatile boolean armed = true;
 
         PausingBoard() { super(10); }
 
         @Override
         public void makeMove(int move) {
+            gameThread = Thread.currentThread();
+            // Ends the game thread at once, so its search cannot overwrite BotV2's static best move in the next test.
+            // A NullPointerException from the game thread is the harness' "quiet stop" (see SystemTestSupport).
+            if (stopped) throw new NullPointerException("test finished: stop the game thread");
             super.makeMove(move);
             if (!armed) return;
             if (calledByControllerMakeMove()) {
@@ -88,9 +94,11 @@ class BotVsBotConcurrencyTest {
 
     @AfterEach
     void stopGame() throws Exception {
+        board.stopped = true;
         board.resume.countDown();
-        onFx(() -> controller.setBoard(null));        // makes the endless game thread stop (same as the system tests)
-        Thread.sleep(500);
+        Thread game = board.gameThread;
+        if (game != null) game.join(30_000);
+        assertTrue(game == null || !game.isAlive(), "the game thread stopped before the next test");
     }
 
     /** Presses Start. Must run on the JavaFX thread. */
@@ -101,7 +109,6 @@ class BotVsBotConcurrencyTest {
     }
 
     @Test
-    @Tag("known-defect")
     @DisplayName("[C4] CT-BB-01 a late screen update draws the real position, not a position from inside the bot's search")
     void lateUpdateDrawsRealPosition() throws Exception {
         // Start, and keep the UI thread busy while the game thread plays its first move and starts the next search.
@@ -114,7 +121,6 @@ class BotVsBotConcurrencyTest {
     }
 
     @Test
-    @Tag("known-defect")
     @DisplayName("[C3] CT-BB-02 the game thread is a daemon thread, so closing the window ends the program")
     void gameThreadDoesNotKeepProgramAlive() throws Exception {
         onFx(() -> { pressStartNow(); return null; });

@@ -83,7 +83,6 @@ class PlayerVsBotConcurrencyTest {
     }
 
     @Test
-    @Tag("known-defect")
     @DisplayName("[C1] CT-PB-01 a busy UI thread does not break the player's move (move counter, no UI errors)")
     void busyUiDuringPlayerMove() throws Exception {
         click(grid, "e2");
@@ -101,7 +100,6 @@ class PlayerVsBotConcurrencyTest {
     }
 
     @Test
-    @Tag("known-defect")
     @DisplayName("[C2] CT-PB-02 two quick clicks (piece, then target) make the move")
     void twoQuickClicks() throws Exception {
         // Both clicks reach the worker before the UI thread has drawn the first selection.
@@ -116,7 +114,6 @@ class PlayerVsBotConcurrencyTest {
     }
 
     @Test
-    @Tag("known-defect")
     @DisplayName("[C3] CT-PB-03 the click worker is a daemon thread, so closing the window ends the program")
     void workerDoesNotKeepProgramAlive() throws Exception {
         click(grid, "e2");
