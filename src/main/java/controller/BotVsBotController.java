@@ -15,6 +15,9 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
 import lombok.Setter;
 
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
+
 
 public class BotVsBotController {
 
@@ -72,7 +75,7 @@ public class BotVsBotController {
 
 
     private void start() {
-        new Thread(() -> {
+        Thread game = new Thread(() -> {
             while (true) {
                 // --- CHECK FOR DRAW --- //
                 if (board.getHalfMoveClock() >= 100) {
@@ -88,7 +91,9 @@ public class BotVsBotController {
                 botV2Move();
             }
 
-        }).start();
+        }, "bot-vs-bot-game");
+        game.setDaemon(true);          // C3: closing the window ends the program
+        game.start();
     }
 
 
@@ -134,7 +139,8 @@ public class BotVsBotController {
 
     private void makeMove(int bestMove){
         board.makeMove(bestMove);
-        Platform.runLater(() -> {
+        // C4: wait for the redraw, otherwise the next search changes the board while it is being drawn
+        FutureTask<Void> redraw = new FutureTask<>(() -> {
             int fR = 7 - (Move.getFrom(bestMove) / 8);
             int fC = 7 - (Move.getFrom(bestMove) % 8);
             int tR = 7 - (Move.getTo(bestMove) / 8);
@@ -144,7 +150,15 @@ public class BotVsBotController {
             currentTurnLabel.setText(board.isWhiteTurn ? "White" : "Black");
             BoardDisplay.updateBoardDisplay(squares, board);
             BoardDisplay.updateBoardTimer(board, blackTimerLabel, whiteTimerLabel);
-        });
+        }, null);
+        Platform.runLater(redraw);
+        try {
+            redraw.get();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (ExecutionException e) {
+            e.getCause().printStackTrace();
+        }
     }
 
 

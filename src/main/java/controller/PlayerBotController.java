@@ -17,7 +17,9 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.StackPane;
 
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
+import java.util.concurrent.FutureTask;
 
 
 public class PlayerBotController {
@@ -52,7 +54,12 @@ public class PlayerBotController {
     private Long end = 0L;
     private Double time = 0.0;
 
-    private final ExecutorService clockExecutor = Executors.newSingleThreadExecutor();
+    // C3: daemon, so closing the window ends the program
+    private final ExecutorService clockExecutor = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "player-bot-worker");
+        t.setDaemon(true);
+        return t;
+    });
 
 
     @FXML
@@ -118,10 +125,10 @@ public class PlayerBotController {
                 return;
             }
 
-            Platform.runLater(() -> {
-                selectedSquare = squares[selectedRow][selectedCol];
-                selectedSquare.getStyleClass().add("selected-square");
-            });
+            // C2: set on this worker thread, so the next click already sees the selection
+            selectedSquare = squares[row][col];
+            StackPane chosen = selectedSquare;
+            Platform.runLater(() -> chosen.getStyleClass().add("selected-square"));
 
             validMovesFromSelectedSquare.clear();
             for(int i = 0; i < allValidMoves.getSize(); i++){
@@ -135,8 +142,8 @@ public class PlayerBotController {
                 }
             }
             if(lastSelectedRow != -1 && lastSelectedCol != -1) {
-                Platform.runLater(() -> setSquareStyle(lastSelectedRow, lastSelectedCol));
-
+                int lastRow = lastSelectedRow, lastCol = lastSelectedCol;
+                Platform.runLater(() -> setSquareStyle(lastRow, lastCol));
             }
         }
     }
@@ -172,27 +179,41 @@ public class PlayerBotController {
 
     private void playerMoves(int move, int row, int col){
         board.makeMove(move);
-        Platform.runLater(() -> movePiece(selectedRow, selectedCol, row, col));
 
         end = System.nanoTime();
         time = (end - start) / 1_000_000_000.0;
 
         board.decrementTimeForWhite(time);
-        Platform.runLater(() -> {
+        // C1, C4: copy the fields now and wait for the redraw, because the bot's search changes the board next
+        int fromRow = selectedRow, fromCol = selectedCol;
+        int lastRow = lastSelectedRow, lastCol = lastSelectedCol;
+        runOnFxAndWait(() -> {
+            movePiece(fromRow, fromCol, row, col);
             BoardDisplay.updateBoardDisplay(squares, board);
             BoardDisplay.updateBoardTimer(board, blackTimerLabel, whiteTimerLabel);
 
             // Deselect
-            setSquareStyleAfterMove(selectedRow, selectedCol, "after-white-moved");
-            if(lastSelectedRow != -1 && lastSelectedCol != -1) {
-                setSquareStyle(lastSelectedRow, lastSelectedCol);
+            setSquareStyleAfterMove(fromRow, fromCol, "after-white-moved");
+            if(lastRow != -1 && lastCol != -1) {
+                setSquareStyle(lastRow, lastCol);
             }
 
             currentTurnLabel.setText(board.isWhiteTurn ? "White" : "Black");
         });
-
         //selectedMove = move;
-        try { Thread.sleep(50); } catch (InterruptedException e) { e.printStackTrace(); }
+    }
+
+    /** Runs a screen update on the JavaFX thread and waits until it is drawn. */
+    private static void runOnFxAndWait(Runnable update) {
+        FutureTask<Void> task = new FutureTask<>(update, null);
+        Platform.runLater(task);
+        try {
+            task.get();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (ExecutionException e) {
+            e.getCause().printStackTrace();
+        }
     }
 
     private void botMoves(){

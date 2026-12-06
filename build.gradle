@@ -122,8 +122,9 @@ test {
 //   gradlew.bat acceptanceTest    -> acceptance_testing/ (user stories, Given/When/Then)
 //   gradlew.bat differentialTest  -> differential_testing/ (move generator vs. the chesslib reference engine)
 //   gradlew.bat metamorphicTest   -> metamorphic_testing/ (mirror, transposition and FEN round-trip relations)
+//   gradlew.bat concurrencyTest   -> concurrency_testing/ (UI thread vs. game thread races; opens JavaFX screens)
 // Add -PskipKnownDefects to any of them to leave out the known-defect tests.
-[unitTest: 'unit_testing', perftTest: 'perft_testing', integrationTest: 'integration_testing', systemTest: 'system_testing', propertyTest: 'property_testing', performanceTest: 'performance_testing', staticAnalysisTest: 'static_analysis', robustnessTest: 'robustness_testing', acceptanceTest: 'acceptance_testing', differentialTest: 'differential_testing', metamorphicTest: 'metamorphic_testing'].each { taskName, folder ->
+[unitTest: 'unit_testing', perftTest: 'perft_testing', integrationTest: 'integration_testing', systemTest: 'system_testing', propertyTest: 'property_testing', performanceTest: 'performance_testing', staticAnalysisTest: 'static_analysis', robustnessTest: 'robustness_testing', acceptanceTest: 'acceptance_testing', differentialTest: 'differential_testing', metamorphicTest: 'metamorphic_testing', concurrencyTest: 'concurrency_testing'].each { taskName, folder ->
     tasks.register(taskName, Test) {
         group = 'verification'
         description = "Runs only the tests in src/test/java/${folder}/"
