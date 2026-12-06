@@ -92,7 +92,7 @@ The test checks the move string **and** plays it to confirm the result is really
 | `6rk/6pp/8/6N1/8/8/8/6K1 w` | White | `g5f7#` smothered mate |
 | `6k1/5ppp/8/8/8/8/5PPP/3R2K1 w` | White | `d1d8#` back rank, both sides have pawns |
 
-### 3.3 Avoid stalemate — `BotStalemateIntegrationTest` (D5, 4 cases)
+### 3.3 Avoid stalemate — `BotStalemateIntegrationTest` (D5, 4 cases — D5 now fixed, all pass)
 Positions where the bot is a queen up, there is **no** mate in 1, but there **is** a move that stalemates.
 A precondition test proves the trap exists (`Qc5-b6` stalemates in the first position).
 
@@ -125,7 +125,7 @@ Each game is capped at **300 plies**, because the board has a fixed 2,048-move h
 | BotV1 vs BotV1 ×10 | finished: 2 checkmates, 8 reached the 300-ply cap |
 
 The test passes when the game runs to the end with only legal moves and no exception. In both BotV2 games
-the stronger bot ends the game in **stalemate**, which shows the D5 bug happening in a real game.
+the stronger bot ended the game in **stalemate** (run before the D5 fix), which showed the D5 bug happening in a real game.
 
 ---
 
@@ -136,11 +136,11 @@ the stronger bot ends the game in **stalemate**, which shows the D5 bug happenin
 | BotLegalMoveIntegrationTest | 574 | 448 | 126 | all `[D1]` |
 | BotMateInOneIntegrationTest | 4 | 4 | 0 | – |
 | BotNoMovesIntegrationTest | 16 | 12 | 4 | all `[D6]` |
-| BotStalemateIntegrationTest | 4 | 1 | 3 | all `[D5]` |
+| BotStalemateIntegrationTest | 4 | 4 | 0 | – (D5 fixed, 2026-12-06) |
 | BotVsBotGameIntegrationTest | 12 | 12 | 0 | – |
-| **TOTAL** | **610** | **477** | **133** | only `known-defect` tests |
+| **TOTAL** | **610** | **480** | **130** | only `known-defect` tests |
 
-With `-PskipKnownDefects`: **477 / 477 passed (100 %)**.
+With `-PskipKnownDefects`: **480 / 480 passed (100 %)**.
 
 **Every failure comes from a known defect.** No new failures appeared in the tests that are expected to pass.
 
@@ -150,7 +150,7 @@ With `-PskipKnownDefects`: **477 / 477 passed (100 %)**.
 
 | ID | Severity | What the integration test shows | Where |
 |---|---|---|---|
-| **D5** | High | BotV2 picks a **stalemating** move while a queen up (3/3 positions). There is no mate/stalemate scoring: both get `Integer.MAX_VALUE`/`MIN_VALUE`. The full games also end in stalemate. | `search/BotV2/BotV2.java:19` |
+| **D5** (fixed) | High | BotV2 picked a **stalemating** move while a queen up (3/3 positions). There is no mate/stalemate scoring: both get `Integer.MAX_VALUE`/`MIN_VALUE`. The full games also end in stalemate. | `search/BotV2/BotV2.java:19` |
 | **D6** | Medium | On a position with no legal moves BotV2 returns the **stale move** from the previous search (static `bestMove` field is never reset). | `search/BotV2/BotV2.java:10` |
 | **D1** | High | Already found by unit tests; the integration tests show its **real impact**: a single BotV2 search changes the live game board's en passant square from `-1` to `255` (126/126 positions). | `Board/BitBoard.java:234`, `:434` |
 

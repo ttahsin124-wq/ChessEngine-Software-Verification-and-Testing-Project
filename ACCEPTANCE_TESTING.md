@@ -111,7 +111,7 @@ acceptance_testing: 27 tests, 27 passed, 0 failed, 0 skipped -> SUCCESS
 
 Passing acceptance tests do **not** mean the engine has no bugs. They cover the main scenarios a user meets.
 The edge-case defects found at lower levels are still open and tracked in `CHECKMATE_THE_BUGS.md`, for example
-**D2–D4** (rare en passant pins), **D5** (the bot stalemates in a won position) and **D7** (the GUI misses checkmate
+**D2–D4** (rare en passant pins) and **D7** (the GUI misses checkmate
 after a click). A real customer acceptance would list these as **known issues**, accepted or to be fixed before release.
 
 ## 6. How to run
