@@ -41,7 +41,6 @@ class StaticAnalysisFindingsTest {
     static final String KIWIPETE = "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1";
 
     @Test
-    @Tag("known-defect")
     @DisplayName("SA1 (SpotBugs MS_*): the move generator gives wrong results when two games run at the same time")
     void moveGeneratorIsNotThreadSafe() throws Exception {
         // SpotBugs: MoveGenerator.pinnedMaskBoard / checkMask and PrecomputeMasks.* are public, static and mutable,
@@ -75,7 +74,6 @@ class StaticAnalysisFindingsTest {
     }
 
     @Test
-    @Tag("known-defect")
     @DisplayName("SA2 (PMD NonExhaustiveSwitch / SpotBugs SF_SWITCH_NO_DEFAULT): a FEN with an unknown piece letter is silently accepted")
     void fenWithUnknownPieceIsRejected() {
         // FenTranslator.translate line 37/48: the piece switch has no default branch, so a wrong letter is skipped.

@@ -110,8 +110,8 @@ positive, which is why the manual review is needed.
 
 | ID | Warning | What the test does | Result |
 |---|---|---|---|
-| **SA1** | SpotBugs `MS_MUTABLE_ARRAY`, `MS_FINAL_PKGPROTECT`, `MS_PKGPROTECT` on `MoveGenerator`, `PrecomputeMasks`, `PrecomputeMoves` (27 warnings) | runs two perft searches **at the same time** on two separate boards (start position depth 4 and Kiwipete depth 3), 5 rounds | ❌ **fails every run**: wrong counts (e.g. Kiwipete 4,453 instead of 97,862), and sometimes the engine **crashes** with `ArrayIndexOutOfBoundsException: Index 64 out of bounds for length 64` |
-| **SA2** | SpotBugs `SF_SWITCH_NO_DEFAULT`, PMD `NonExhaustiveSwitch` (4 warnings) | loads the FEN `4k3/8/8/8/8/8/8/4X3 w - - 0 1` (`X` is not a chess piece) | ❌ **fails**: the FEN is accepted without an error, and the board has **no white king** |
+| **SA1** | SpotBugs `MS_MUTABLE_ARRAY`, `MS_FINAL_PKGPROTECT`, `MS_PKGPROTECT` on `MoveGenerator`, `PrecomputeMasks`, `PrecomputeMoves` (27 warnings) | runs two perft searches **at the same time** on two separate boards (start position depth 4 and Kiwipete depth 3), 5 rounds | ✅ **passes (fixed)**. Before the fix it failed every run: wrong counts (e.g. Kiwipete 4,453 instead of 97,862), and sometimes the engine **crashed** with `ArrayIndexOutOfBoundsException: Index 64 out of bounds for length 64` |
+| **SA2** | SpotBugs `SF_SWITCH_NO_DEFAULT`, PMD `NonExhaustiveSwitch` (4 warnings) | loads the FEN `4k3/8/8/8/8/8/8/4X3 w - - 0 1` (`X` is not a chess piece) | ✅ **passes (fixed)**. Before the fix the FEN was accepted without an error, and the board had **no white king** |
 
 **SA1 (thread safety).** The move generator keeps its working data in `static` fields: `pinnedMaskBoard`,
 `checkMask`, `isWhite` and the `pinnedPieces` array. `BotV2` also stores its answer in the static field
@@ -120,15 +120,20 @@ portal window (`Main`) can open *Player vs Bot* and *Bot vs Bot* together, and e
 its own thread. Then one game overwrites the other's pin and check masks halfway through a search, so the engine
 generates illegal moves, misses legal ones, or crashes. In *Bot vs Bot*, clicking **Start** twice also starts two
 threads on the same board. No functional test found this, because every other test uses one thread.
-*Fix:* move the masks into an object owned by each search (or by the `BitBoard`), and return the best move
-instead of storing it in a static field.
+*Fix (applied):* `MoveGenerator.generateMoves` is now `synchronized`. The masks are only used during one call,
+so two games can no longer overwrite each other's masks: they take turns per call. All performance budgets still pass.
+Not fixed: `BotV2.bestMove` is still a static field shared by all games. The cleaner long-term fix is still to move
+the masks into an object owned by each search and to return the best move instead of storing it.
 
 **SA2 (input validation).** `FenTranslator.translate` has no `default` branch in its piece and castling
 `switch` statements, so unknown letters are skipped without any message. The *Test Interface* screen loads
 FENs, so a typing mistake gives a broken position (no king), and then the move generator works on an
-impossible board. *Fix:* add `default: throw new IllegalArgumentException("invalid FEN character ...")`.
+impossible board. *Fix (applied):* the piece `switch` statements now have
+`default: throw new IllegalArgumentException("Unknown piece ...")`, and the castling field is checked
+(`-` or only `KQkq`) before the board is changed, so a bad FEN never half-loads.
 
-Both tests are tagged `known-defect`, like D1–D11 and S1–S9, so `-PskipKnownDefects` still gives a green run.
+Both tests were tagged `known-defect` until the fixes. They now pass and stay in the suite as regression tests.
+The SA2 fix also makes two cases of the D9 test pass (`garbage board`, `unknown piece letter X`).
 
 ### 4.2 Real defects that earlier test levels had already found
 
@@ -196,8 +201,8 @@ would remove most of the duplicate branches.
 
 | ID | Severity | Defect | Found by | Test |
 |---|---|---|---|---|
-| SA1 | **High** | move generator and bot use shared static state; two games at once give wrong moves or crash | SpotBugs (27 warnings) | `StaticAnalysisFindingsTest.moveGeneratorIsNotThreadSafe` ❌ |
-| SA2 | Medium | FEN with an unknown piece / castling letter is accepted silently; board without a king | SpotBugs + PMD (4) | `StaticAnalysisFindingsTest.fenWithUnknownPieceIsRejected` ❌ |
+| SA1 | **High** | move generator and bot use shared static state; two games at once give wrong moves or crash | SpotBugs (27 warnings) | `StaticAnalysisFindingsTest.moveGeneratorIsNotThreadSafe` ✅ fixed |
+| SA2 | Medium | FEN with an unknown piece / castling letter is accepted silently; board without a king | SpotBugs + PMD (4) | `StaticAnalysisFindingsTest.fenWithUnknownPieceIsRejected` ✅ fixed |
 | SA5 | Medium | exceptions in a Player vs Bot click are swallowed; the game freezes without a message | SpotBugs (1) | code review |
 | SA6 | Low | `PerftTesting` uses an absolute path of the author's PC and leaks file readers | SpotBugs + PMD (6) | code review |
 | SA7 | Low | dead code: `isCheckMate`, `Benchmark.TestPerft()`, `Debugging.printWithMessage`, `BotVsBotController.startBtn`, `Main.openApp` parameter | SpotBugs + PMD (7) | code review |
