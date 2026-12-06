@@ -4,13 +4,17 @@ import Board.BitBoard;
 import MoveGenerator.MoveGenerator;
 import MoveGenerator.PrecomputeMasks;
 import Move.MoveList;
-import lombok.Getter;
 
 public class BotV2 {
     private static final int MATE = 1_000_000;
 
-    @Getter
-    private static int bestMove = 0;
+    // MSE1: one best-move slot per thread, so searches running at the same time (e.g. two game screens)
+    // cannot overwrite each other's move. Callers search and then call getBestMove() on the same thread.
+    private static final ThreadLocal<int[]> bestMove = ThreadLocal.withInitial(() -> new int[1]);
+
+    public static int getBestMove() {
+        return bestMove.get()[0];
+    }
 
     public static int bestMove(BitBoard board, int depth, int initialDepth){
 
@@ -39,12 +43,12 @@ public class BotV2 {
             if(isMaximizing){
                 if(evaluation > bestScore){
                     bestScore = evaluation;
-                    if (depth == initialDepth) bestMove = moves.getMoves()[i];
+                    if (depth == initialDepth) bestMove.get()[0] = moves.getMoves()[i];
                 }
             }else{
                 if(evaluation < bestScore) {
                     bestScore = evaluation;
-                    if (depth == initialDepth) bestMove = moves.getMoves()[i];
+                    if (depth == initialDepth) bestMove.get()[0] = moves.getMoves()[i];
                 }
             }
 
