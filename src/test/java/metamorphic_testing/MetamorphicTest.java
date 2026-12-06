@@ -194,13 +194,12 @@ class MetamorphicTest {
     }
 
     /**
-     * D5: with no legal moves BotV2 returns Integer.MIN_VALUE (white to move) or Integer.MAX_VALUE (black to move),
+     * D5 (fixed, kept as a regression test): with no legal moves BotV2 used to return Integer.MIN_VALUE (white to move) or Integer.MAX_VALUE (black to move),
      * for checkmate and stalemate alike. MIN_VALUE is not -MAX_VALUE, so the same stalemate scores differently
      * for the two colours (-2147483648 vs -2147483647), and stalemate is scored as a win for the stalemating side.
      */
     @ParameterizedTest(name = "{0}")
     @MethodSource("d5Positions")
-    @Tag("known-defect")
     @DisplayName("[D5] MR3 colour mirror: score is negated when a stalemate is reachable")
     void colourMirrorNegatesSearchScoreWithStalemate(String fen) {
         assertSearchScoreNegated(fen);

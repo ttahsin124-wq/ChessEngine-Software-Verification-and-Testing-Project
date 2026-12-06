@@ -12,10 +12,10 @@ import static org.junit.jupiter.api.Assertions.*;
 import static testsupport.ChessTestSupport.fromFen;
 
 /**
- * Purpose 3: the bot avoids stalemate when it is winning  -> defect D5.
+ * Purpose 3: the bot avoids stalemate when it is winning  -> defect D5 (fixed; these are now regression tests).
  *
- * BotV2 has no checkmate/stalemate scoring: when the opponent has no legal moves the search
- * returns Integer.MAX_VALUE / MIN_VALUE whether the opponent is mated or stalemated.
+ * Before the fix BotV2 had no checkmate/stalemate scoring: when the opponent had no legal moves the search
+ * returned Integer.MAX_VALUE / MIN_VALUE whether the opponent was mated or stalemated.
  * So a stalemating move looks exactly as good as a mate, and the bot happily throws away a win.
  *
  * The positions below are completely winning for the side to move (a queen up), have NO mate in 1,
@@ -35,7 +35,6 @@ class BotStalemateIntegrationTest {
     }
 
     @ParameterizedTest(name = "{1}: {0}")
-    @Tag("known-defect")
     @CsvSource(delimiter = '|', value = {
             "k7/8/8/2Q5/8/8/8/K7 w - - 0 1  | white queen vs lone king",
             "k7/8/8/8/2q5/8/8/K7 b - - 0 1  | black queen vs lone king",
