@@ -66,15 +66,15 @@ check that both runs agree.
 | `fileMirrorPerftRandom` | MR2 | 200 random positions, depth 2 | 1 | pass |
 | `colourMirrorNegatesEvaluation` | MR3 | 200 random positions | 1 | pass |
 | `colourMirrorNegatesSearchScore` | MR3 | suite positions, BotV2 depth 2 | 125 | pass |
-| `colourMirrorNegatesSearchScoreWithStalemate` | MR3 | `6qk/8/8/8/8/8/8/7K b - - 0 1` | 1 | **fails: known defect D5** |
+| `colourMirrorNegatesSearchScoreWithStalemate` | MR3 | `6qk/8/8/8/8/8/8/7K b - - 0 1` | 1 | pass (D5 fixed) |
 | `transpositionGivesSamePosition` | MR4 | Nf3/Nf6/Nc3/Nc6 in two orders | 1 | pass |
 | `playedGameEqualsLoadedFen` | MR4 | Italian game played vs loaded from FEN | 1 | pass |
 | `fenRoundTrip` | MR5 | 200 random positions | 1 | pass |
 | `transformationsAreCorrect` | – | self-check | 1 | pass |
 
-**Total: 385 test cases: 384 pass, 1 known-defect failure.** The whole suite runs in about 1 second.
+**Total: 385 test cases: all pass** (before the D5 fix: 384 pass, 1 known-defect failure). The whole suite runs in about 1 second.
 
-## 6. Defect found: D5 also breaks colour symmetry
+## 6. Defect found: D5 also breaks colour symmetry (now fixed)
 
 Position `6qk/8/8/8/8/8/8/7K b - - 0 1` (black to move, black queen and king vs lone white king), and its colour
 mirror `7k/8/8/8/8/8/8/6QK w - - 0 1`:
@@ -93,16 +93,16 @@ king is in check. Two problems follow:
 2. **The two colours are not scored equally.** `Integer.MIN_VALUE` is not `-Integer.MAX_VALUE`
    (−2147483648 vs −2147483647), so the same position gets a different score depending on which colour has it.
 
-**Suggested fix:** when there are no legal moves, return 0 for stalemate, and ±a large mate score such as
-`±1_000_000` for checkmate, so the value can be negated safely.
+**Fix (applied):** when there are no legal moves, `BotV2` now returns 0 for stalemate, and ±a large mate score such as
+`±1_000_000` (plus the remaining depth, so a faster mate is preferred) for checkmate, so the value can be negated safely.
 
-The test is tagged `known-defect`, like the other known-defect tests in the project.
+The test stays in the suite as a regression test for the fix.
 
 ## 7. How to run
 
 ```
-gradlew.bat metamorphicTest                      all metamorphic tests (the D5 test fails until fixed)
-gradlew.bat metamorphicTest -PskipKnownDefects   leave out known-defect tests (all green)
+gradlew.bat metamorphicTest                      all metamorphic tests
+gradlew.bat metamorphicTest -PskipKnownDefects   same result: no metamorphic test is a known defect any more
 ```
 
 Report: `build/reports/tests/metamorphicTest/index.html`

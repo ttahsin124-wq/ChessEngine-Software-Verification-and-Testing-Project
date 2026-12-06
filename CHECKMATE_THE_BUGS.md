@@ -256,7 +256,7 @@ Result: FAILURE   (98.5% passed)
 | **D2** | High | Legal en passant capture of the **checking pawn** is not generated (9 moves expected, 8 generated) | `moveGenerator/MoveGenerator.java:92` | `PerftReferenceTest` |
 | **D3** | High | **Illegal** en passant that exposes own king on a diagonal is generated (5 expected, 6 generated) | `moveGenerator/PrecomputeMasks.java` | `PerftReferenceTest` |
 | **D4** | Medium | Wrong perft counts with a rank-pinned pawn in en passant positions (Position 3 depth 5: 674,543 vs 674,624) | `moveGenerator/PrecomputeMasks.java:73` | `PerftReferenceTest` |
-| **D5** | High | Bot chooses **stalemate** in a won position (scores stalemate like checkmate) | `search/BotV2/BotV2.java:19` | exploratory run* |
+| **D5** | High | Bot chooses **stalemate** in a won position (scores stalemate like checkmate). **Fixed:** no legal moves now scores 0 for stalemate and ±mate for checkmate | `search/BotV2/BotV2.java:19` | exploratory run*, `BotStalemateIntegrationTest`, `MetamorphicTest` |
 | **D6** | Medium | Bot returns a **stale move** from an earlier search when it has no legal moves | `search/BotV2/BotV2.java:10` | exploratory run* |
 | **D7** | High | Checkmate never detected on click: `Moves.length == 0` checks capacity (256), not size | `controller/PlayerBotController.java:116` | code review* |
 | **D9** | Medium | Malformed FEN / undo without history crash with raw exceptions instead of clear errors | `search/FenTranslator.java`, `Board/BitBoard.java` | `FenTranslatorTest`, `BitBoardTest` |
