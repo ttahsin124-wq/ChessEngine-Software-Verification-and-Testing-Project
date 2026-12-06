@@ -16,6 +16,9 @@ public class FenTranslator {
 
         String[] fenSplit = fen.split(" ");
         String[] boardSplit = fenSplit[0].split("/");
+        // SA2: checked before the board is changed, so a bad FEN never half-loads
+        if (fenSplit.length > 2 && !fenSplit[2].matches("-|[KQkq]+"))
+            throw new IllegalArgumentException("Unknown castling rights '" + fenSplit[2] + "' in FEN: " + fen);
 
         long whitePawnBoard = 0, whiteKnightBoard = 0, whiteBishopBoard = 0, whiteRookBoard = 0, whiteQueenBoard = 0, whiteKingBoard = 0;
         long blackPawnBoard = 0, blackKnightBoard = 0, blackBishopBoard = 0, blackRookBoard = 0, blackQueenBoard = 0, blackKingBoard = 0;
@@ -41,6 +44,7 @@ public class FenTranslator {
                             case 'r': blackRookBoard |= l; break;
                             case 'q': blackQueenBoard |= l; break;
                             case 'k': blackKingBoard |= l; break;
+                            default: throw new IllegalArgumentException("Unknown piece '" + boardSplit[i].charAt(index) + "' in FEN: " + fen);
                         }
                     }
                     else{
@@ -52,6 +56,7 @@ public class FenTranslator {
                             case 'R': whiteRookBoard |= l; break;
                             case 'Q': whiteQueenBoard |= l; break;
                             case 'K': whiteKingBoard |= l; break;
+                            default: throw new IllegalArgumentException("Unknown piece '" + boardSplit[i].charAt(index) + "' in FEN: " + fen);
                         }
                     }
                     position ++;

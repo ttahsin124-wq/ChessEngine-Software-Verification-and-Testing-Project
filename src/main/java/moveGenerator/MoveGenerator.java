@@ -27,7 +27,8 @@ public class MoveGenerator {
 
 
 
-    public static MoveList generateMoves(BitBoard board, boolean isW){
+    // SA1: the masks and isWhite are shared static state, so only one thread may generate moves at a time
+    public static synchronized MoveList generateMoves(BitBoard board, boolean isW){
         isWhite = isW;
         MoveList moves = new MoveList();
 
