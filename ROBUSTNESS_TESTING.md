@@ -95,6 +95,20 @@ Each input gets one of four outcomes:
 **The FEN reader never rejects anything with a clear error.** Of the 8,627 inputs that are wrong, 89 % crash with a
 raw Java exception and 11 % are loaded as an impossible board.
 
+**Update after the SA2 fix** (`STATIC_ANALYSIS.md`): unknown piece letters and castling letters are now rejected with
+`IllegalArgumentException`. Same campaign, same seed (`20261203`):
+
+| Outcome | Random text | Mutated FEN | Bad field values | **Total** |
+|---|---|---|---|---|
+| ✅ accepted, board possible | 0 | 893 | 152 | **1,045** (10.5 %) |
+| ✅ rejected cleanly | 1,606 | 1,550 | 861 | **4,017** (40.2 %) |
+| ❌ accepted, board impossible | 0 | 343 | 358 | **701** (7.0 %) |
+| ❌ crashed | 394 | 3,214 | 629 | **4,237** (42.4 %) |
+
+Crashes fell from 7,699 to 4,237. Fewer inputs are "accepted, board possible" because some of them had an unknown
+letter that used to be skipped silently, and these are now correctly rejected. The tables below describe the run
+*before* the fix. The remaining crashes (R1) and impossible boards (R2) are still open.
+
 **Crashes (R1)**
 
 | Exception | Count | Cause in `FenTranslator.translate` | Example input |
@@ -118,7 +132,7 @@ raw Java exception and 11 % are loaded as an impossible board.
 Other silent behaviour seen in the examples:
 * **Side to move:** any value other than exactly `w` means *black* to move. `W`, `white`, `x` and an empty field
   all give black to move.
-* **Castling field:** unknown letters (`X`, `x`) are ignored (see SA2), and duplicates (`KQkqKQ`) are accepted.
+* **Castling field:** unknown letters (`X`, `x`) are now rejected with `IllegalArgumentException` (SA2, fixed). Duplicates (`KQkqKQ`) are still accepted.
 * **Extra characters** at the end of a rank, and all fields after the half-move clock, are ignored.
 
 ### 4.2 Half-loaded board (R3)
