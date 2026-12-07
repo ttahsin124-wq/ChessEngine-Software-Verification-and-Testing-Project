@@ -27,6 +27,9 @@ import static system_testing.SystemTestSupport.*;
  * BotVsBotController plays the game on its own thread. The bots search on the SAME board object that the
  * JavaFX thread draws, so a screen update that runs late can draw a position from inside the search.
  */
+// game e duita thread eksathe chole :ekta screen ake ,arekta chal de ar bot vhabe ,eigula eki data share kore ,tai bul shmye ekta arektar kaj noshto korte pare
+    //concurrency test ichha kore screen e thread k busy rakhe
+    //at first there was 4 bugs ,after fixing 5 test casees passed
 @Tag("concurrency")
 @DisplayName("Concurrency - Bot vs Bot")
 class BotVsBotConcurrencyTest {
@@ -113,7 +116,7 @@ class BotVsBotConcurrencyTest {
     void lateUpdateDrawsRealPosition() throws Exception {
         // Start, and keep the UI thread busy while the game thread plays its first move and starts the next search.
         onFx(() -> { pressStartNow(); holdFxThread(() -> board.paused.getCount() == 0, HOLD_MS); return null; });
-        assertTrue(board.paused.await(60, TimeUnit.SECONDS), "the game thread reached the next search");
+        assertTrue(board.paused.await(60, TimeUnit.SECONDS), "the game thread reached the next search"); // eita ichhah kore screen k derite dekhay ..pore check kore dekhanor por ashol chal dekhachhe kina
         flushFx();
 
         assertEquals(board.afterRealMove, shownPlacement(grid),
@@ -122,7 +125,8 @@ class BotVsBotConcurrencyTest {
 
     @Test
     @DisplayName("[C3] CT-BB-02 the game thread is a daemon thread, so closing the window ends the program")
-    void gameThreadDoesNotKeepProgramAlive() throws Exception {
+    void gameThreadDoesNotKeepProgramAlive() throws Exception { //user window bondho korar por jeno daemon thake sheta check kore
+        // daemon na hole user window bondho korle progrm cholte thake
         onFx(() -> { pressStartNow(); return null; });
         assertTrue(board.paused.await(60, TimeUnit.SECONDS), "the game is running");
 

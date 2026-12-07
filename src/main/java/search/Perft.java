@@ -6,23 +6,23 @@ import Move.Move;
 import Move.MoveList;
 
 public class Perft {
-    public static long count_nodes(BitBoard board, int depth){
+    public static long count_nodes(BitBoard board, int depth){ // ek method use kore movegenerator+makemove+undomove 3 kaj eksathe kore
         long count = 0;
         //base case
         if(depth == 1) {
-            return MoveGenerator.generateMoves(board, board.isWhiteTurn).getSize();
+            return MoveGenerator.generateMoves(board, board.isWhiteTurn).getSize();  //just move gula count kore
         }
 
         MoveList moves = MoveGenerator.generateMoves(board, board.isWhiteTurn);
-        for(int i = 0; i < moves.getSize(); i++){
-            board.makeMove(moves.getMoves()[i]);
+        for(int i = 0; i < moves.getSize(); i++){ //for every move
+            board.makeMove(moves.getMoves()[i]); //move kore
 
             //String dest = printMoveFromTo(moves.getMoves()[i]);
-            long cnt = count_nodes(board, depth - 1);
+            long cnt = count_nodes(board, depth - 1); //tar pore shob gune(recursion)
             //System.out.println(dest + " : " + (cnt));
             count += cnt;
 
-            board.undoMove(moves.getMoves()[i]);
+            board.undoMove(moves.getMoves()[i]); //back kore
         }
         return count;
     }

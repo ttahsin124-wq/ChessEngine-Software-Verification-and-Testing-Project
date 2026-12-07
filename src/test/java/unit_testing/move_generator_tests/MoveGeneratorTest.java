@@ -39,14 +39,14 @@ class MoveGeneratorTest {
 
         @ParameterizedTest(name = "{0} on d4 has {1} moves")
         @CsvSource({"N, 8", "B, 13", "R, 14", "Q, 27"})
-        void centreMobility(String piece, int expected) {
+        void centreMobility(String piece, int expected) { // check kore move genrator khali board e ekta piece er jonno thik shonkhok move banay kina
             BitBoard b = fromFen("k7/8/8/8/3" + piece + "4/8/8/7K w - - 0 1");
             assertEquals(expected, movesFrom(b, "d4").size());
         }
 
         @ParameterizedTest(name = "king on {0} has {1} moves")
         @CsvSource({"a1, 3", "e1, 5", "e4, 8"})
-        void kingMobility(String square, int expected) {
+        void kingMobility(String square, int expected) { //king er jonno shothik move banay kina
             String fen = switch (square) {
                 case "a1" -> "7k/8/8/8/8/8/8/K7 w - - 0 1";
                 case "e1" -> "7k/8/8/8/8/8/8/4K3 w - - 0 1";
@@ -57,7 +57,7 @@ class MoveGeneratorTest {
 
         @Test
         @DisplayName("start position: 20 moves (16 pawn + 4 knight) for white, and 20 for black")
-        void startPosition() {
+        void startPosition() { // game er shurute engine thik 20 ta legal move banay kina
             BitBoard b = new BitBoard(10);
             List<String> moves = legalMoveStrings(b);
             assertEquals(20, moves.size());
@@ -67,7 +67,7 @@ class MoveGeneratorTest {
 
         @Test
         @DisplayName("boundary: the known maximum of 218 legal moves is generated (MoveList holds 256)")
-        void maximumMoveCount() {
+        void maximumMoveCount() { //chess er shobcheye beshi movewala position e 218 ta move banay kina
             BitBoard b = fromFen("R6R/3Q4/1Q4Q1/4Q3/2Q4Q/Q4Q2/pp1Q4/kBNN1KB1 w - - 0 1");
             assertEquals(218, legalMoves(b).getSize());
         }
@@ -80,7 +80,7 @@ class MoveGeneratorTest {
 
         @Test
         @DisplayName("rook stops before own piece and stops on (captures) enemy piece")
-        void rookBlocking() {
+        void rookBlocking() { //check kore rook er ratsay piece thakle engine thik jaygay theme jay kina
             BitBoard b = fromFen("k7/8/3P4/8/3R4/8/3p4/7K w - - 0 1");
             assertEquals(list("d4d5", "d4d3", "d4d2", "d4a4", "d4b4", "d4c4", "d4e4", "d4f4", "d4g4", "d4h4"),
                     movesFrom(b, "d4"));
@@ -88,7 +88,7 @@ class MoveGeneratorTest {
 
         @Test
         @DisplayName("capture moves are flagged and record the correct captured piece")
-        void captureEncoding() {
+        void captureEncoding() { //chevk kore capture move er bhitore thik info rakhe kina
             BitBoard b = fromFen("k7/8/3P4/8/3R4/8/3p4/7K w - - 0 1");
             int capture = findMove(b, "d4d2");
             int quiet = findMove(b, "d4d3");
@@ -102,9 +102,7 @@ class MoveGeneratorTest {
         @Test
         @Tag("known-defect")
         @DisplayName("[D11] quiet moves store capture field 0 for every piece type (knights store 15)")
-        void quietMoveCaptureFieldIsZero() {
-            // Every generator writes 0 in the capture field of a non-capture, except generateKnightMoves,
-            // which passes -1 (masked to 15). Low severity, but inconsistent encoding of the same concept.
+        void quietMoveCaptureFieldIsZero() { //normal move a killed piece always 0 thake kina
             BitBoard b = new BitBoard(10);
             MoveList moves = legalMoves(b);
             for (int i = 0; i < moves.getSize(); i++) {
@@ -117,7 +115,7 @@ class MoveGeneratorTest {
     // ------------------------------------------------------------------------------------------
     @Nested
     @DisplayName("pawns")
-    class Pawns {
+    class Pawns { //check kore pawn er shob niyom mane kina
 
         @ParameterizedTest(name = "{0}")
         @CsvSource(delimiter = '|', value = {
@@ -143,7 +141,7 @@ class MoveGeneratorTest {
                 "black promotion                         | 4k3/8/8/8/8/8/p7/4K3 b - - 0 1  | a2 | a2a1n a2a1b a2a1r a2a1q",
         })
         @DisplayName("promotion generates one move per piece type")
-        void promotions(String name, String fen, String from, String expected) {
+        void promotions(String name, String fen, String from, String expected) {   //engine shob 4 ta pochonder move banay kina check kore
             assertEquals(list(expected.split(" ")), movesFrom(fromFen(fen), from));
         }
     }
@@ -151,7 +149,9 @@ class MoveGeneratorTest {
     // ------------------------------------------------------------------------------------------
     @Nested
     @DisplayName("pins")
-    class Pins {
+    class Pins {  //check kore pinned er jonno engine shudhu legal move banay kina
+        //Engine pinn chinte na parle pinned piece er illegal move banabe tokhon lister sathe milbe na
+        //pin beshi kore dhorle legal move bad pore jay
 
         @ParameterizedTest(name = "{0}")
         @CsvSource(delimiter = '|', value = {
@@ -172,7 +172,7 @@ class MoveGeneratorTest {
     @Nested
     @DisplayName("check evasion and king safety")
     class Checks {
-
+        //check kore king cheke thakle shudhu legal move banay kina
         @Test
         @DisplayName("single check: only king moves, blocks or capture of the checker")
         void singleCheck() {
@@ -254,7 +254,7 @@ class MoveGeneratorTest {
     @Nested
     @DisplayName("properties over all suite positions")
     class Properties {
-
+        // niyom check kore j niyom gula shbshmy shotti howar kotha sheta 126 ta position e ekbare chck kore
         static Stream<String> suitePositions() {
             return Stream.of(FenTranslator.FENS);
         }

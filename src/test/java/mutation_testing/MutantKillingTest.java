@@ -36,10 +36,7 @@ class MutantKillingTest {
 
     @Test
     @DisplayName("M2 BotV2: the bot wins material - white rook takes an undefended knight")
-    void botCapturesHangingPiece() {
-        // Mutant killed: BotV2.bestMove line 15 - leaf evaluation replaced by 0.
-        // With every position scored 0 the bot keeps the FIRST generated move. Pawn moves are generated
-        // first, so the mutant plays a2-a3; the real bot sees that Rxh7 wins a knight.
+    void botCapturesHangingPiece() { // ei test check kore bot piece er man bujhe kina,pit dekhiyechilo bot er scpre er hishab muche dileo kuno test dhorena ,so ei test ekhon sheta dhore
         BitBoard board = fromFen("4k3/7n/8/8/8/8/P7/1N2K2R w - - 0 1");
         BotV2.bestMove(board, 2, 2);
         assertEquals("h1h7", toUci(BotV2.getBestMove()));
@@ -56,7 +53,7 @@ class MutantKillingTest {
 
     @Test
     @DisplayName("M3 PrecomputeMasks: a pawn next to an enemy pawn on the king's rank may still capture the piece behind it")
-    void enPassantPinCheckDoesNotBlockNormalCapture() {
+    void enPassantPinCheckDoesNotBlockNormalCapture() { // bishesh ghore pawn k jete de na kintu opponent er pawn thkle sheta kill korte pare ei test dara eta clear howa jay j engine ei jinishta bujhe
         // Mutant killed: PrecomputeMasks.calculatePinnedMask line 82 - "destination occupied by an enemy" check removed.
         // Rank 5: white king a5, white pawn d5, black pawn e5, black rook h5 (two pawns between king and rook,
         // so nothing is pinned). A black knight stands on e6. dxe6 is a normal legal capture.

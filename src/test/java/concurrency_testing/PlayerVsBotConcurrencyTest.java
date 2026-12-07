@@ -71,8 +71,9 @@ class PlayerVsBotConcurrencyTest {
 
     /** Fires a real mouse click on a square. Must run on the JavaFX thread. */
     private void clickNow(String square) {
+        //button click ,input change ba form submit hole ki kore ta testing er jonno fireevent
         Event.fireEvent(squareAt(grid, square), new MouseEvent(MouseEvent.MOUSE_CLICKED,
-                40, 40, 40, 40, MouseButton.PRIMARY, 1,
+                40, 40, 40, 40, MouseButton.PRIMARY, 1, // ekta mouse clicked event create kore pathay
                 false, false, false, false, true, false, false, true, false, true, null));
     }
 
@@ -84,7 +85,7 @@ class PlayerVsBotConcurrencyTest {
 
     @Test
     @DisplayName("[C1] CT-PB-01 a busy UI thread does not break the player's move (move counter, no UI errors)")
-    void busyUiDuringPlayerMove() throws Exception {
+    void busyUiDuringPlayerMove() throws Exception { //player chal deyar shmy screen busy thakle chal thikmoto hoy kina
         click(grid, "e2");
         waitForWorker(worker);
 
@@ -101,7 +102,7 @@ class PlayerVsBotConcurrencyTest {
 
     @Test
     @DisplayName("[C2] CT-PB-02 two quick clicks (piece, then target) make the move")
-    void twoQuickClicks() throws Exception {
+    void twoQuickClicks() throws Exception { //druto duita clicke e chal hariye jay kina sheta check kore
         // Both clicks reach the worker before the UI thread has drawn the first selection.
         onFx(() -> { clickNow("e2"); clickNow("e4"); holdFxUntilWorkerIdle(); return null; });
         waitForWorker(worker);
@@ -115,7 +116,7 @@ class PlayerVsBotConcurrencyTest {
 
     @Test
     @DisplayName("[C3] CT-PB-03 the click worker is a daemon thread, so closing the window ends the program")
-    void workerDoesNotKeepProgramAlive() throws Exception {
+    void workerDoesNotKeepProgramAlive() throws Exception { //windhow bondho hole prgrm bondho hoy kina
         click(grid, "e2");
         waitForWorker(worker);
         boolean daemon = worker.submit(() -> Thread.currentThread().isDaemon()).get(10, TimeUnit.SECONDS);
