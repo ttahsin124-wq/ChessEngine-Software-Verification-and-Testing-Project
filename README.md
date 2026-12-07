@@ -9,6 +9,106 @@ I chose this project idea because I wanted to build a strong foundation in the j
 
 ## Features & Architecture
 
+### Software Architecture
+
+The program has two layers. The **presentation layer** (JavaFX) shows the screens and handles clicks. The **chess engine**
+is plain Java with no JavaFX code, so it can be tested on its own. An arrow means "uses".
+
+```mermaid
+flowchart TD
+    subgraph ENTRY["Start-up"]
+        Launcher["Launcher"] --> Main["Main<br/>Chess Portal with 3 buttons"]
+    end
+
+    subgraph UI["Presentation layer - JavaFX"]
+        PBA["PlayerBotApplication"]
+        BBA["BotVsBotApplication"]
+        TBA["TestBoardApplication"]
+        PBV[/"player-bot-board.fxml"/]
+        BBV[/"bot-vs-bot.fxml"/]
+        TBV[/"test-bit-board.fxml"/]
+        PBC["PlayerBotController<br/>click worker thread"]
+        BBC["BotVsBotController<br/>game thread"]
+        TBC["TestBitBoardController"]
+        BD["BoardDisplay"]
+        IL["ImageLoader"]
+        MA["MessageAlert"]
+    end
+
+    subgraph ENGINE["Chess engine"]
+        BOT["BotV2<br/>minimax search"]
+        EV["Evaluation<br/>material score"]
+        FEN["FenTranslator<br/>FEN to board"]
+        MG["MoveGenerator<br/>legal moves"]
+        PMASK["PrecomputeMasks<br/>check and pin masks"]
+        PMOVE["PrecomputeMoves<br/>lookup tables"]
+        BB["BitBoard<br/>implements Board"]
+        MV["Move and MoveList<br/>32-bit move encoding"]
+    end
+
+    subgraph DEV["Developer tools - not used by the game"]
+        BM["Benchmark"]
+        PERFT["Perft"]
+        BOT1["BotV1<br/>random moves"]
+    end
+
+    Main --> PBA
+    Main --> BBA
+    Main --> TBA
+    PBA -->|"loads"| PBV
+    BBA -->|"loads"| BBV
+    TBA -->|"loads"| TBV
+    PBV -.->|"controller"| PBC
+    BBV -.->|"controller"| BBC
+    TBV -.->|"controller"| TBC
+
+    PBC --> BOT
+    BBC --> BOT
+    PBC --> MG
+    BBC --> MG
+    TBC --> MG
+    TBC --> FEN
+    PBC --> BD
+    BBC --> BD
+    TBC --> BD
+    PBC --> MA
+    BBC --> MA
+    BD --> IL
+    BD -->|"reads"| BB
+
+    BOT --> EV
+    BOT --> MG
+    BOT --> PMASK
+    MG --> PMASK
+    MG --> PMOVE
+    PMASK --> PMOVE
+    MG --> MV
+    MG --> BB
+    EV --> BB
+    FEN --> BB
+    BB --> MV
+
+    BM --> PERFT
+    BM --> FEN
+    PERFT --> MG
+    BOT1 --> MG
+```
+
+| Part | Classes | Role |
+|---|---|---|
+| Start-up | `Launcher`, `Main` | `Launcher` starts `Main`, the "Chess Portal" window with one button per screen |
+| Screens | `*Application`, `views/*.fxml` | each Application loads its FXML view; the view names its controller |
+| Controllers | `PlayerBotController`, `BotVsBotController`, `TestBitBoardController` | handle clicks, run the engine on a background thread and redraw the board on the JavaFX thread (`Platform.runLater`) |
+| Display | `BoardDisplay`, `ImageLoader`, `MessageAlert` | draw the pieces from the bitboards, load the piece images, show pop-up messages |
+| Search | `BotV2`, `Evaluation` | minimax search that scores positions by material; both game screens use it (Bot vs Bot runs it at depth 2 against depth 5) |
+| Move generation | `MoveGenerator`, `PrecomputeMasks`, `PrecomputeMoves` | legal moves from precomputed tables, check masks and pin masks |
+| Board | `BitBoard` (implements `Board`), `Move`, `MoveList`, `FenTranslator` | board state as 64-bit bitboards, make / undo, moves packed into an `int`, FEN loading |
+| Developer tools | `Benchmark`, `Perft`, `BotV1` | speed and correctness checks and the first random bot; the game screens do not use them (`Perft` is used by the tests) |
+
+To keep the diagram readable, some "uses" arrows to the basic types are left out: the controllers, `PlayerBotApplication`,
+`TestBoardApplication`, `PrecomputeMasks`, `Perft` and the bots also use `BitBoard`, `Move` or `MoveList` directly.
+`views/board.fxml` is a template that no screen loads, and `PerftTesting` / `Debugging` are stand-alone debug helpers, so they are not in the diagram.
+
 ### BitBoard Representation
 The core of the chess engine is the `BitBoard` class. To optimize performance and minimize memory usage, the board state is implemented using 64-bit `long` primitives. 
 - **Board Representation**: The `BitBoard` class is a lightweight representation of the chess board. It consists of a series of variables for game state tracking and a 12-element array of longs for piece tracking (pieces: Pawn, Rook, Knight, Bishop, Queen, King | 6 - for individual white pieces, 6 - for individual black pieces and 2 - for all white and black pieces).
@@ -61,7 +161,7 @@ The Graphical User Interface is built using JavaFX to provide an interactive and
 
 - **Interfaces**: There are three available interfaces:
   - `PlayerVsBotApplication` (used if the client wants to play against BotV2), 
-  - `BotVsBotApplication` (used if the client wants to see BotV1 play against BotV2)
+  - `BotVsBotApplication` (used if the client wants to watch BotV2 at depth 2 play against BotV2 at depth 5)
   - `TestBoardApplication` (used for testing precomputed rays and moves and for testing Fen strings).
 - **Responsiveness**: 
   - In `BotVsBotController` I am creating a new thread responsible for the engine calculations and with the help of the method `runLater(Runnable runnable)` from the `Platform` class I can keep the UI responsive as the engine calculates the next move in the background.
