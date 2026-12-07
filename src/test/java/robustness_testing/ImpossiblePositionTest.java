@@ -23,7 +23,7 @@ import static testsupport.ChessTestSupport.*;
  * Requirement: the engine must never crash and never produce a move that is impossible in chess.
  */
 @DisplayName("Robustness: engine with unusual and impossible positions")
-class ImpossiblePositionTest {
+class ImpossiblePositionTest { // oshomvob board e engine ki kore ,oshombob position e engine venge jay king na thakle crash kore ,king ke khete pare ,duita king banay ar kichhu na kheye kill kore
 
     @Nested
     @DisplayName("unusual but LEGAL positions are handled correctly")

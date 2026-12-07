@@ -103,7 +103,7 @@ class MoveGenDifferentialTest {
 
     /**
      * These tests are expected to FAIL until the engine is fixed: the reference engine shows that ours is wrong.
-     * D2  = en passant capture of the pawn that gives check is missing (already known, see CHECKMATE_THE_BUGS.md).
+     * D2  = en passant capture of the pawn that gives check is missing (already known, see UNIT_AND_PERFT_TESTING.md).
      * D12 = new, found by this differential test: a pawn "pinned" through an enemy pawn may never move to h5,
      *       because the mask in PrecomputeMasks.calculatePinnedMask starts as 0xFFFFFFFEFFFFFFFFL (bit 32 = h5) instead of -1L.
      */

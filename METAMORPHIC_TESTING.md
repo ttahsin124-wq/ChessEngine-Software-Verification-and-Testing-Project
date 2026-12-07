@@ -6,7 +6,7 @@
 **System under test:** move generator (`MoveGenerator`, `Perft`), board (`BitBoard`), FEN loading (`FenTranslator`),
 evaluation (`Evaluation`) and search (`BotV2`).
 
-The unit tests already contain two single metamorphic checks (`CHECKMATE_THE_BUGS.md`, unit test tables:
+The unit tests already contain two single metamorphic checks (`UNIT_AND_PERFT_TESTING.md`, unit test tables:
 colour mirror keeps the move count, colour swap negates the evaluation). This suite turns metamorphic testing
 into its own testing level with five relations, random positions and the search.
 
@@ -88,7 +88,7 @@ expected: <-2147483648> but was: <-2147483647>
 king is in check. Two problems follow:
 
 1. **Stalemate is scored as checkmate.** Here black can stalemate the white king (e.g. ...Qg3), and the search
-   rates that as a win. This is defect **D5** from `CHECKMATE_THE_BUGS.md`, already covered by
+   rates that as a win. This is defect **D5** from `UNIT_AND_PERFT_TESTING.md`, already covered by
    `BotStalemateIntegrationTest`. Metamorphic testing found it again independently.
 2. **The two colours are not scored equally.** `Integer.MIN_VALUE` is not `-Integer.MAX_VALUE`
    (−2147483648 vs −2147483647), so the same position gets a different score depending on which colour has it.

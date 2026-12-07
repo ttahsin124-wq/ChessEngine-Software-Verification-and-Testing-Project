@@ -22,7 +22,7 @@ import static testsupport.ChessTestSupport.fromFen;
  * Depth 5 is excluded to keep the suite fast (the Kiwipete position alone is ~194 million nodes).
  */
 @DisplayName("Perft regression (built-in suite)")
-class PerftRegressionTest {
+class PerftRegressionTest {   // eta engine er move genration e pahara de j kuno change korle ager move genration ta thik vabe kaj korche kina sheta bole de
 
     private static final int MAX_DEPTH = 4;
 

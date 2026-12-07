@@ -49,7 +49,7 @@ class PlayerVsBotSystemTest {
         board = screen.grid("chessBoard");
         worker = field(screen.controller(), "clockExecutor");
         // same as PlayerBotApplication.start(): a fresh 10-minute game
-        onFx(() -> ((Controller.PlayerBotController) screen.controller()).setBoard(new BitBoard(10)));
+        onFx(() -> ((Controller.PlayerBotController) screen.controller()).setBoard(new BitBoard(10))); // test app e 10 min er chessboard deya hoy
     }
 
     @AfterEach
@@ -61,7 +61,7 @@ class PlayerVsBotSystemTest {
     private BitBoard startFrom(String fen) throws Exception {
         BitBoard b = fromFen(fen);
         onFx(() -> {
-            ((Controller.PlayerBotController) screen.controller()).setBoard(b);
+            ((Controller.PlayerBotController) screen.controller()).setBoard(b);    // test er jonno screen k ekta bishesh position deya
             BoardDisplay.updateBoardDisplay(squaresOf(board), b);
         });
         return b;

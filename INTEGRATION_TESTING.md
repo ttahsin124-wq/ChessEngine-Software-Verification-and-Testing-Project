@@ -1,7 +1,7 @@
 # Integration Testing — Bot + Move Generator + Board
 
 **Branch:** `svt-testing-tuhura`
-**Level:** Integration testing (builds on the unit / perft suite from `Nisa's-Testing`, see `CHECKMATE_THE_BUGS.md`)
+**Level:** Integration testing (builds on the unit / perft suite from `Nisa's-Testing`, see `UNIT_AND_PERFT_TESTING.md`)
 **Components integrated:** `Search.BotV2.BotV2` (minimax) and `Search.BotV1.Bot` (random) → `MoveGenerator.MoveGenerator` → `Board.BitBoard`
 
 The unit tests check each component on its own. These tests check that the components work **together**.
@@ -154,7 +154,7 @@ With `-PskipKnownDefects`: **480 / 480 passed (100 %)**.
 | **D6** | Medium | On a position with no legal moves BotV2 returns the **stale move** from the previous search (static `bestMove` field is never reset). | `search/BotV2/BotV2.java:10` |
 | **D1** | High | Already found by unit tests; the integration tests show its **real impact**: a single BotV2 search changes the live game board's en passant square from `-1` to `255` (126/126 positions). | `Board/BitBoard.java:234`, `:434` |
 
-D5 and D6 were "exploratory run only" in `CHECKMATE_THE_BUGS.md`. They now have automated tests.
+D5 and D6 were "exploratory run only" in `UNIT_AND_PERFT_TESTING.md`. They now have automated tests.
 
 ---
 

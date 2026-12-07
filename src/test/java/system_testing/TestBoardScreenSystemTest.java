@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * TestBoardApplication does, and uses its FEN list and piece buttons like a user.
  */
 @Tag("system")
-@DisplayName("System - Test Interface screen")
+@DisplayName("System - Test Interface screen") // eikhane duita testing hoy ekta check kore FEN list theke position bachai korle board e thik position dekhay ,arekta check kore piece er button chaple bitboard grid a thik ghor gula chinnito hoy
 class TestBoardScreenSystemTest {
 
     private Screen screen;
@@ -38,7 +38,7 @@ class TestBoardScreenSystemTest {
     }
 
     @BeforeEach
-    void openScreen() throws Exception {
+    void openScreen() throws Exception { // screen khule notun board de
         screen = load("/views/test-bit-board.fxml");
         // same as TestBoardApplication.start()
         onFx(() -> ((TestBitBoardController) screen.controller()).setBoard(new BitBoard(10)));
@@ -47,7 +47,7 @@ class TestBoardScreenSystemTest {
     @Test
     @SuppressWarnings("unchecked")
     @DisplayName("ST-TB-01 choosing a position in the FEN list draws that position on the board")
-    void fenListDrawsPosition() throws Exception {
+    void fenListDrawsPosition() throws Exception { // list theke position bachai korle load e shei position dekhay
         ComboBox<String> fens = (ComboBox<String>) screen.root().lookup("#fenCombo");
         GridPane images = screen.grid("boardImagesGrid");
         String fen = FenTranslator.FENS[1];
@@ -59,7 +59,7 @@ class TestBoardScreenSystemTest {
 
     @Test
     @DisplayName("ST-TB-02 the 'White Pawns' button marks the 8 white pawn squares (a2-h2) with 1")
-    void whitePawnsButton() throws Exception {
+    void whitePawnsButton() throws Exception { // white pawn button chaple a2-h2 te 1 dekhay
         Button whitePawns = onFx(() -> (Button) screen.root().lookupAll(".button").stream()
                 .filter(n -> n instanceof Button b && "White Pawns".equals(b.getText()))
                 .findFirst().orElseThrow());
@@ -77,6 +77,6 @@ class TestBoardScreenSystemTest {
             }
             return s;
         });
-        assertEquals(Set.of("a2", "b2", "c2", "d2", "e2", "f2", "g2", "h2"), marked);
+        assertEquals(Set.of("a2", "b2", "c2", "d2", "e2", "f2", "g2", "h2"), marked); // check kore button chaple thik ghor chinnito hoy kina
     }
 }

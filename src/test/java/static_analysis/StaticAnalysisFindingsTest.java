@@ -38,11 +38,11 @@ import static testsupport.ChessTestSupport.fromFen;
 @DisplayName("Static analysis - confirming the tool warnings by running the code")
 class StaticAnalysisFindingsTest {
 
-    static final String KIWIPETE = "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1";
+    static final String KIWIPETE = "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1"; //chess programming er ekta well known test position
 
     @Test
     @DisplayName("SA1 (SpotBugs MS_*): the move generator gives wrong results when two games run at the same time")
-    void moveGeneratorIsNotThreadSafe() throws Exception {
+    void moveGeneratorIsNotThreadSafe() throws Exception { // duita game eksathe chjolle engine er move guna thik thakekina
         // SpotBugs: MoveGenerator.pinnedMaskBoard / checkMask and PrecomputeMasks.* are public, static and mutable,
         // and MoveGenerator.isWhite / BotV2.bestMove are static too. Every game shares ONE copy.
         // The portal (Main) can open "Player vs Bot" and "Bot vs Bot" at the same time, and each runs the engine

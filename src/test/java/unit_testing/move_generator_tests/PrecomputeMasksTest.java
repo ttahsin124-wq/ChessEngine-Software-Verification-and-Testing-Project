@@ -12,11 +12,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import static org.junit.jupiter.api.Assertions.*;
 import static testsupport.ChessTestSupport.*;
 
-/**
- * Unit tests for check detection, pin detection and square-attack detection.
- * Technique: equivalence partitioning by attacker type (pawn, knight, rook, bishop, queen),
- * plus decision coverage of "blocked / not blocked" and "one / two checkers".
- */
+// vitorer hishab thik thake kina sheta check kore
 @DisplayName("PrecomputeMasks (check, pin and attack detection)")
 class PrecomputeMasksTest {
 

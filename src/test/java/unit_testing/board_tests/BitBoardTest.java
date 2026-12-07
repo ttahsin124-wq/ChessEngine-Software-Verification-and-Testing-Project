@@ -135,7 +135,7 @@ class BitBoardTest {
                 "b, e8c8, d8, c8",
         })
         @DisplayName("castling moves both king and rook")
-        void castlingMovesRook(String side, String move, String rookTo, String kingTo) {
+        void castlingMovesRook(String side, String move, String rookTo, String kingTo) { //check kore testing korle king er sathe rook o thik kore jay kina
             BitBoard b = fromFen("r3k2r/8/8/8/8/8/8/R3K2R " + side + " KQkq - 0 1");
             b.makeMove(findMove(b, move));
             long rooks = side.equals("w") ? b.getWhiteRookBoard() : b.getBlackRookBoard();
@@ -163,7 +163,7 @@ class BitBoardTest {
 
         @Test
         @DisplayName("en passant capture removes the captured pawn")
-        void enPassantRemovesPawn() {
+        void enPassantRemovesPawn() { //move kore onno ghore khay pasher ghorer pawn k
             BitBoard b = fromFen("4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1");
             b.makeMove(findMove(b, "e5d6"));
             assertAll(
@@ -174,7 +174,7 @@ class BitBoardTest {
 
         @Test
         @DisplayName("promotion replaces the pawn with the chosen piece")
-        void promotion() {
+        void promotion() { // check kore pawn shesh row te pouchale pawn ta gayeb hoye notun piece (ekhane queen) boshe kina.
             BitBoard b = fromFen("4k3/P7/8/8/8/8/8/4K3 w - - 0 1");
             b.makeMove(findMove(b, "a7a8q"));
             assertAll(
@@ -187,7 +187,7 @@ class BitBoardTest {
     // ------------------------------------------------------------------------------------------
     @Nested
     @DisplayName("clocks")
-    class Clocks {
+    class Clocks { // dabar ghori thik vabe shuru hoy kina
 
         @ParameterizedTest(name = "{0} minutes -> {1} seconds each")
         @CsvSource({"10, 600", "5, 300", "1, 60", "0.5, 30"})
@@ -211,7 +211,7 @@ class BitBoardTest {
 
     // ------------------------------------------------------------------------------------------
     @Nested
-    @DisplayName("long games (move history limit)")
+    @DisplayName("long games (move history limit)") //check kore onek lomba game e undo er history thik thake kina
     class LongGames {
 
         private static final String[] KNIGHT_SHUFFLE = {"g1f3", "g8f6", "f3g1", "f6g8"};
@@ -222,11 +222,11 @@ class BitBoardTest {
             BitBoard b = new BitBoard(10);
             Snapshot start = Snapshot.of(b);
             int[] played = new int[1000];
-            for (int i = 0; i < played.length; i++) {
+            for (int i = 0; i < played.length; i++) { // 1000 move khelo
                 played[i] = findMove(b, KNIGHT_SHUFFLE[i % 4]);
                 b.makeMove(played[i]);
             }
-            for (int i = played.length - 1; i >= 0; i--) b.undoMove(played[i]);
+            for (int i = played.length - 1; i >= 0; i--) b.undoMove(played[i]); //ulto dike undo koro 1000 ta
             assertArrayEquals(start.pieces(), Snapshot.of(b).pieces());
             assertTrue(b.isWhiteTurn);
         }
@@ -249,11 +249,7 @@ class BitBoardTest {
     @DisplayName("undoMove restores the previous state")
     class UndoMove {
 
-        /**
-         * One row per move type (equivalence classes of moves).
-         * Compares pieces, turn, castling rights and half-move clock.
-         * En passant restoration is tested separately below so that defect D1 is isolated.
-         */
+        // check kore undo move ekta move k puropuri muche ager obosthay ane kina
         @ParameterizedTest(name = "{0}: {2}")
         @CsvSource(delimiter = '|', value = {
                 "quiet move           | rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1 | g1f3",

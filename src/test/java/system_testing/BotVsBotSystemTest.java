@@ -44,7 +44,7 @@ class BotVsBotSystemTest {
 
     @BeforeEach
     void openScreen() throws Exception {
-        screen = load("/views/bot-vs-bot.fxml");
+        screen = load("/views/bot-vs-bot.fxml"); // ei line test er jonno bot vs bot screen khule de
         board = screen.grid("chessBoard");
         controller = (BotVsBotController) screen.controller();
     }
@@ -101,7 +101,7 @@ class BotVsBotSystemTest {
 
     @Test
     @DisplayName("ST-BB-03 fifty-move rule: a game whose half-move clock reached 100 ends at once with 'Draw!'")
-    void fiftyMoveRule() throws Exception {
+    void fiftyMoveRule() throws Exception { //Game already 50-move rule e draw thakle, Start chaplei 'Draw!' message ashe ar kono chal khela hoy na. Eta test kore
         startFrom("4k3/8/8/8/8/8/R7/4K3 w - - 100 80");
         pressStart();
         Message msg = waitForMessageAndPressOk(15);
@@ -114,7 +114,7 @@ class BotVsBotSystemTest {
     @Test
     @DisplayName("ST-BB-04 a game is drawn by the fifty-move rule after the bots play the remaining moves")
     void fiftyMoveRuleReachedDuringPlay() throws Exception {
-        // half-move clock 96 and no pawns: after 4 quiet half-moves the clock reaches 100
+        // Clock 96 theke shuru kore, bot ra thik 4 ta chal khelar por clock 100 e pouchay, ar tokhon-i 'Draw!' ashe. Eta test kore.
         startFrom("7k/8/8/8/8/8/8/R3K3 w - - 96 80");
         pressStart();
         Message msg = waitForMessageAndPressOk(60);
@@ -128,8 +128,7 @@ class BotVsBotSystemTest {
     @Tag("known-defect")
     @DisplayName("[S8] ST-BB-06 king vs king (insufficient material) is a draw immediately, without playing on")
     void insufficientMaterial() throws Exception {
-        // Defect S8: the only draw rule implemented is the fifty-move rule (and no repetition / insufficient material),
-        // so two lone kings keep playing for 100 half-moves.
+        //Board e shudhu duita king thakle game shathe shathe draw howa uchit. Amader app sheta chene na, 98 chal khele tarpor draw dey. Ei test bug S8 proman kore.
         startFrom("4k3/8/8/8/8/8/8/4K3 w - - 0 1");
         pressStart();
         Message msg = waitForMessageAndPressOk(3);
