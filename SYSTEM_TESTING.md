@@ -1,6 +1,6 @@
 # System Testing — the complete Chess application
 
-**Level:** System testing (after unit + perft tests in `CHECKMATE_THE_BUGS.md` and integration tests in `INTEGRATION_TESTING.md`)
+**Level:** System testing (after unit + perft tests in `UNIT_AND_PERFT_TESTING.md` and integration tests in `INTEGRATION_TESTING.md`)
 **Folder:** `src/test/java/system_testing/`
 **System under test:** the whole JavaFX application — screens (FXML views), controllers, board display, bots, move generator and board, working together as the user sees them.
 

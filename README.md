@@ -94,15 +94,15 @@ The engine and the game screens are tested with **14 testing types** (JUnit 5, j
 | **Green suite** (`-PskipKnownDefects`) | **2,068 / 2,068 passed** (100 %) |
 | **Bugs found** | **38** (D1–D12, S1–S9, R1–R7, SA1–SA2 + SA5–SA7, C1–C4, MSE1) |
 | **Bugs fixed** | **8** (D5, SA1, SA2, C1, C2, C3, C4, MSE1): their tests now pass and stay as regression tests |
-| **Code coverage** (JaCoCo) | 90 % lines, 90 % branches |
+| **Code coverage** (JaCoCo) | 83 % lines, 90 % branches, 90 % instructions |
 | **Mutation score** (PIT) | 95.4 % (1,039 of 1,089 mutants killed) |
 
 ### Testing types
 
 | # | Testing type | Folder (`src/test/java/`) | Test cases | What it checks | Report |
 |---|---|---|---|---|---|
-| 1 | **Unit testing** | `unit_testing/` | 590 | each class on its own: board, moves, FEN reader, move generator, evaluation | [CHECKMATE_THE_BUGS.md](CHECKMATE_THE_BUGS.md) |
-| 2 | **Perft / regression testing** | `perft_testing/` | 528 | move counts vs. 504 built-in results and published reference values | [CHECKMATE_THE_BUGS.md](CHECKMATE_THE_BUGS.md) |
+| 1 | **Unit testing** | `unit_testing/` | 590 | each class on its own: board, moves, FEN reader, move generator, evaluation | [UNIT_AND_PERFT_TESTING.md](UNIT_AND_PERFT_TESTING.md) |
+| 2 | **Perft / regression testing** | `perft_testing/` | 528 | move counts vs. 504 built-in results and published reference values | [UNIT_AND_PERFT_TESTING.md](UNIT_AND_PERFT_TESTING.md) |
 | 3 | **Integration testing** | `integration_testing/` | 610 | bot + move generator + board working together | [INTEGRATION_TESTING.md](INTEGRATION_TESTING.md) |
 | 4 | **System testing** | `system_testing/` | 25 (+6 manual) | the real JavaFX screens, used like a user | [SYSTEM_TESTING.md](SYSTEM_TESTING.md) |
 | 5 | **Acceptance testing** | `acceptance_testing/` | 27 | user stories written as Given / When / Then | [ACCEPTANCE_TESTING.md](ACCEPTANCE_TESTING.md) |
@@ -129,7 +129,8 @@ The engine and the game screens are tested with **14 testing types** (JUnit 5, j
 | MSE1 | stress testing | 1 | MSE1 |
 | **Total** | | **38** | **8** |
 
-The full defect list with locations is in [CHECKMATE_THE_BUGS.md](CHECKMATE_THE_BUGS.md) and in each testing report.
+Each defect is described, with its location and the test that proves it, in the report of the testing type that found it
+(D1–D12 in [UNIT_AND_PERFT_TESTING.md](UNIT_AND_PERFT_TESTING.md)).
 
 ### Running the tests
 
